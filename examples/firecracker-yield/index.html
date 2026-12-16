@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12050b">
+<title>Firecracker Yield · Kaizen 2027 新春</title>
+<link rel="stylesheet" href="shared/glass.css">
+<style>
+/* Start page. One screen on a computer: words and the three ways in on the left, the game on the right. It fills the
+   window (100dvh) at any size; spacing follows an 8-point scale and grows with the window through clamp(). */
+@font-face{font-family:'Mitr';src:url('shared/Mitr-Regular.ttf');font-weight:400}
+@font-face{font-family:'Mitr';src:url('shared/Mitr-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Mitr';src:url('shared/Mitr-Bold.ttf');font-weight:700}
+*{box-sizing:border-box}
+:root{--pad:clamp(20px,4vw,72px);--ease:cubic-bezier(.32,.72,0,1)}
+html,body{margin:0;min-height:100%;background:#060205;color:var(--cream);font-family:'Mitr','Leelawadee UI',sans-serif}
+body{background:radial-gradient(100% 55% at 50% 0%,#2e0b14 0%,#12050b 46%,#060205 100%) fixed;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none}
+.b1{width:620px;height:420px;left:50%;margin-left:-310px;top:-260px;background:#ff9a3c;opacity:.5}.b2{width:420px;height:420px;left:-200px;top:34%;background:#ff3b4e;opacity:.26}.b3{width:440px;height:440px;right:-200px;bottom:-120px;background:#c41d6e;opacity:.28}
+.beam{position:fixed;top:-40px;width:340px;height:120vh;pointer-events:none;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,205,130,.16),rgba(255,205,130,.04) 50%,transparent);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);animation:swing 14s ease-in-out infinite alternate}
+.beam.l{left:8%;--a:-14deg;--b:10deg}.beam.r{right:8%;--a:14deg;--b:-10deg;animation-duration:17s;background:linear-gradient(180deg,rgba(255,120,90,.15),rgba(255,120,90,.04) 50%,transparent)}
+@keyframes swing{0%{transform:rotate(var(--a))}100%{transform:rotate(var(--b))}}
+
+.hero{position:relative;min-height:100vh;min-height:100dvh;max-width:1680px;margin:0 auto;padding:var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,96px);align-items:center}
+.eyebrow{margin:0 0 20px;display:inline-flex;align-items:center;font-size:13px;line-height:1;letter-spacing:.28em;font-weight:600;color:rgba(255,236,205,.78);
+  padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);white-space:nowrap}
+h1{margin:0;font-size:clamp(44px,5.4vw,96px);line-height:.98;font-weight:700;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fffaf0 0%,#eadfce 55%,#b9a48c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,200,150,.2))}
+h1 b{display:block;background:linear-gradient(180deg,#FFF6C8 0%,#FFD64A 34%,#F2B705 60%,#ff8a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,180,40,.6))}
+.lead{margin:24px 0 0;max-width:30em;font-size:clamp(16px,1.25vw,21px);line-height:1.6;color:rgba(255,240,215,.82);text-wrap:pretty}
+.ways{margin-top:clamp(28px,3vw,48px);display:grid;gap:12px;max-width:520px}
+.way{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:16px;min-height:80px;padding:12px 16px 12px 12px;border-radius:28px;text-decoration:none;color:inherit;transition:transform .5s var(--ease),filter .5s var(--ease)}
+.way:hover{transform:translateY(-2px);filter:brightness(1.12)}.way:active{transform:scale(.985)}
+.way .ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;line-height:1;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.way b{display:block;font-size:19px;line-height:1.2;font-weight:600}
+.way span{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:rgba(255,236,205,.66)}
+.way .go{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .5s var(--ease)}
+.way:hover .go{transform:translateX(3px)}
+.way.main{border-color:rgba(255,216,107,.6);background:linear-gradient(160deg,rgba(255,224,140,.26) 0%,rgba(255,200,80,.08) 24%,rgba(30,10,8,.62) 60%,rgba(34,12,10,.74) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,246,210,.7),inset 0 0 60px rgba(255,170,60,.1),0 0 60px rgba(255,180,50,.18),0 30px 80px rgba(0,0,0,.6)}
+.way.main .go{color:#2a0308;background:linear-gradient(180deg,#FFF3B8,#F2B705 70%,#c98a00);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 22px rgba(255,190,40,.6)}
+.facts{margin-top:clamp(24px,2.6vw,40px);display:flex;flex-wrap:wrap;gap:0;font-size:14px;color:rgba(255,236,205,.66)}
+.facts span{padding:0 20px;border-left:1px solid rgba(255,226,180,.18);line-height:1.3}
+.facts span:first-child{padding-left:0;border-left:0}
+.facts b{display:block;font-size:26px;line-height:1.1;font-weight:700;color:var(--gold2);text-shadow:0 0 18px rgba(255,190,50,.45)}
+
+/* the game on the right: a framed big-screen shot with the phone in front of it */
+.show{position:relative;padding-bottom:6%}
+.frame{padding:10px;border-radius:36px}
+.frame img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:26px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.phone{position:absolute;left:-5%;bottom:0;width:21%;min-width:110px;padding:6px;border-radius:26px;transform:rotate(-5deg);box-shadow:0 30px 70px rgba(0,0,0,.7),0 0 50px rgba(255,120,60,.18)}
+.phone img{display:block;width:100%;aspect-ratio:390/800;object-fit:cover;object-position:top;border-radius:20px}
+.tagc{position:absolute;right:4%;bottom:1%;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:600;white-space:nowrap}
+
+.how{position:relative;max-width:1680px;margin:0 auto;padding:clamp(40px,6vw,96px) var(--pad) clamp(48px,6vw,96px)}
+.how h2{margin:0 0 clamp(20px,2.4vw,36px);font-size:clamp(26px,2.6vw,40px);line-height:1.1;font-weight:700;letter-spacing:-.01em;color:#efe4d3}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,24px)}
+.step{padding:10px 10px 20px;border-radius:30px}
+.step img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block}
+.step i{display:block;margin:18px 10px 0;font-style:normal;font-size:13px;letter-spacing:.24em;font-weight:600;color:var(--gold2)}
+.step b{display:block;margin:6px 10px 0;font-size:20px;line-height:1.25;font-weight:600}
+.step span{display:block;margin:6px 10px 0;font-size:15px;line-height:1.55;color:rgba(255,236,205,.7)}
+.foot{margin:clamp(28px,3vw,48px) 0 0;font-size:14px;line-height:1.7;color:rgba(255,230,190,.55)}
+.foot b{color:rgba(255,240,215,.9);font-weight:600}
+
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;align-content:center;gap:40px;padding-top:calc(var(--pad) + 16px)}
+  .way.phonefirst{order:-1}.show{padding-bottom:10%}.phone{left:-2%;width:24%}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.facts{display:grid;grid-template-columns:1fr 1fr;gap:20px 0}.facts span{padding:0 0 0 20px}.facts span:nth-child(odd){padding-left:0;border-left:0}.tagc{display:none}.eyebrow{letter-spacing:.2em}}
+</style></head><body>
+<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="beam l"></i><i class="beam r"></i>
+
+<section class="hero">
+  <div>
+    <p class="eyebrow"><i class="dot"></i>KAIZEN 2027 · 新春 · 鞭炮良率</p>
+    <h1>Firecracker <b>Yield</b></h1>
+    <p class="lead">เกมยึดพื้นที่ 4 ทีมบนแผ่น wafer เล่นพร้อมกันได้ 60 คนขึ้นไป มือถือของแต่ละคนเป็นจอย <span style="white-space:nowrap">จอโปรเจกเตอร์</span>เห็นทุกคน สแกน QR ใส่ชื่อกับแผนกแล้ว<span style="white-space:nowrap">เล่นได้เลย</span></p>
+    <div class="ways">
+      <a class="way glass main" href="yield-online.html"><span class="ic">🖥️</span><div><b>เปิด Lobby บนจอใหญ่</b><span>ใช้โน้ตบุ๊กที่ต่อโปรเจกเตอร์ จะขึ้น QR ให้ทุกคนสแกน</span></div><i class="go">→</i></a>
+      <a class="way glass phonefirst" href="play.html"><span class="ic">📱</span><div><b>เข้าเล่นจากมือถือ</b><span>ใส่ชื่อ แผนก และรหัสห้อง 4 ตัวจากจอใหญ่</span></div><i class="go">→</i></a>
+      <a class="way glass" href="yield-admin.html"><span class="ic">🔑</span><div><b>หน้า Admin</b><span>เริ่มเกม สุ่มทีม จัดการผู้เล่น ใช้ PIN จากจอใหญ่ (กด A)</span></div><i class="go">→</i></a>
+    </div>
+    <div class="facts"><span><b>60+</b>คนต่อรอบ</span><span><b>4</b>ทีม สุ่มให้</span><span><b>1–3</b>นาทีต่อรอบ</span><span><b>0 ฿</b>ไม่ต้องลงแอป</span></div>
+  </div>
+  <div class="show">
+    <div class="frame glass"><img src="shots/online_host_lobby.png" alt="Lobby บนจอใหญ่: QR รหัสห้อง และทุกคนที่เข้ามา"></div>
+    <div class="phone glass"><img src="shots/online_phone_play.png" alt="หน้าจอมือถือระหว่างเล่น"></div>
+    <div class="tagc glass"><i class="dot"></i>จอใหญ่ + มือถือของทุกคน</div>
+  </div>
+</section>
+
+<section class="how">
+  <h2>เล่นยังไง</h2>
+  <div class="steps">
+    <div class="step glass"><img src="shots/online_host_lobby.png" alt=""><i>01</i><b>เข้า Lobby</b><span>สแกน QR ใส่ชื่อกับแผนก ทุกคนเป็นลูกแก้วสีทีม ลากนิ้วเดินเล่นในห้องได้</span></div>
+    <div class="step glass"><img src="shots/online_host_spawn.png" alt=""><i>02</i><b>เริ่มรอบ</b><span>แต่ละคนเกิดบนพื้นที่สีทีมผืนเล็กของตัวเอง สุ่มกระจายทั่ว wafer</span></div>
+    <div class="step glass"><img src="shots/online_host_play.png" alt=""><i>03</i><b>ยึด die</b><span>ออกจากสีทีม วนกลับบ้านเพื่อยึดข้างใน ชนหางศัตรูเพื่อตัดทิ้ง ขอบ wafer หดเข้ามาเรื่อยๆ</span></div>
+    <div class="step glass"><img src="shots/online_host_end.png" alt=""><i>04</i><b>วัด % Yield</b><span>ทีมที่ครองพื้นที่มากสุดชนะ กด Space กลับ Lobby แล้วเล่นรอบใหม่ได้ทันที</span></div>
+  </div>
+  <p class="foot">อยากลองคนเดียวก่อน เปิด Lobby แล้วกด <b>B</b> เพื่อเติมบอท กด <b>Space</b> เพื่อเริ่ม · ต้องเปิดแท็บจอใหญ่ค้างไว้ตลอดงาน เพราะตัวเกมรันอยู่ในแท็บนั้น</p>
+</section>
+</body></html>

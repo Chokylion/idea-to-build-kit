@@ -1,0 +1,9 @@
+shots/*
+!shots/4-firecracker-yield_t70.png
+!shots/online_*.png
+report.html
+.vercel
+node_modules
+tools/_*
+report-online.html
+shots/online_host_100.png

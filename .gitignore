@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.mp4
+skills/deck-film/example/out/
+skills/deck-film/example/voice/*.wav
+skills/deck-film/example/voice/.cache_en/
+skills/deck-film/example/voice/dur.json
+.vercel/
+report.html

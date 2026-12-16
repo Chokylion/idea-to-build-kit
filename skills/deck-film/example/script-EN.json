@@ -1,0 +1,386 @@
+[
+ {
+  "id": "s01_1",
+  "scene": "S01",
+  "start": 1.23,
+  "end": 7.15,
+  "seconds": 5.92,
+  "text": "Every morning at Analog Devices Thailand, one question must be answered before work can go on."
+ },
+ {
+  "id": "s01_2",
+  "scene": "S01",
+  "start": 7.98,
+  "end": 10.37,
+  "seconds": 2.39,
+  "text": "Which tester should get its next lot of wafers?"
+ },
+ {
+  "id": "s01_3",
+  "scene": "S01",
+  "start": 11.2,
+  "end": 13.87,
+  "seconds": 2.67,
+  "text": "Answering it used to take more than 90 minutes."
+ },
+ {
+  "id": "s01_4",
+  "scene": "S01",
+  "start": 14.7,
+  "end": 17.86,
+  "seconds": 3.17,
+  "text": "This project brought the round we timed down to 20."
+ },
+ {
+  "id": "s02_1",
+  "scene": "S02",
+  "start": 19.31,
+  "end": 22.7,
+  "seconds": 3.39,
+  "text": "Wafer Sort tests every die on a wafer, before assembly."
+ },
+ {
+  "id": "s02_2",
+  "scene": "S02",
+  "start": 23.13,
+  "end": 25.38,
+  "seconds": 2.26,
+  "text": "Wafers travel in sets called lots."
+ },
+ {
+  "id": "s02_3",
+  "scene": "S02",
+  "start": 25.81,
+  "end": 30.43,
+  "seconds": 4.62,
+  "text": "Every lot is moved, prepared and checked by a Material Handler, or MH."
+ },
+ {
+  "id": "s02_4",
+  "scene": "S02",
+  "start": 30.85,
+  "end": 35.97,
+  "seconds": 5.12,
+  "text": "At the CSP station, three MH on each shift look after 84 testers."
+ },
+ {
+  "id": "s03_1",
+  "scene": "S03",
+  "start": 37.4,
+  "end": 41.07,
+  "seconds": 3.67,
+  "text": "First, MH decide which lots to withdraw from the Die Bank."
+ },
+ {
+  "id": "s03_2",
+  "scene": "S03",
+  "start": 42.11,
+  "end": 49.2,
+  "seconds": 7.08,
+  "text": "Then they push a cart from the MH station to the pass box, and collect six to eight lots: FOUPs and canisters."
+ },
+ {
+  "id": "s03_3",
+  "scene": "S03",
+  "start": 50.24,
+  "end": 55.71,
+  "seconds": 5.47,
+  "text": "At the desk they check each lot, print the setup sheet and make the ink map: about 14 minutes."
+ },
+ {
+  "id": "s03_4",
+  "scene": "S03",
+  "start": 56.76,
+  "end": 62.41,
+  "seconds": 5.65,
+  "text": "The Ricmar moves the wafers from a canister into a black FOUP: about 6 minutes of MH work."
+ },
+ {
+  "id": "s03_5",
+  "scene": "S03",
+  "start": 63.46,
+  "end": 69.46,
+  "seconds": 6,
+  "text": "An operator takes the lot to the tester. Testing takes minutes or days, with no MH work."
+ },
+ {
+  "id": "s03_6",
+  "scene": "S03",
+  "start": 70.5,
+  "end": 75.44,
+  "seconds": 4.93,
+  "text": "After each test step, MH check the map: usually twice, 14 minutes each."
+ },
+ {
+  "id": "s03_7",
+  "scene": "S03",
+  "start": 76.48,
+  "end": 81.61,
+  "seconds": 5.13,
+  "text": "Then QA, and back to the Die Bank. About an hour of MH work for every lot."
+ },
+ {
+  "id": "s04_1",
+  "scene": "S04",
+  "start": 83.35,
+  "end": 86.61,
+  "seconds": 3.26,
+  "text": "Where does a shift go? We logged the three MH on the floor."
+ },
+ {
+  "id": "s04_2",
+  "scene": "S04",
+  "start": 87.7,
+  "end": 93.22,
+  "seconds": 5.52,
+  "text": "Check Map alone is about half of their work, but fixing it means changing several systems."
+ },
+ {
+  "id": "s04_3",
+  "scene": "S04",
+  "start": 94.31,
+  "end": 103.29,
+  "seconds": 8.98,
+  "text": "The withdrawal decision is only 7 percent. But it is reading and adding by hand, and it decides whether a tester gets its next lot on time."
+ },
+ {
+  "id": "s04_4",
+  "scene": "S04",
+  "start": 104.37,
+  "end": 105.8,
+  "seconds": 1.42,
+  "text": "So we fixed that first."
+ },
+ {
+  "id": "s05_1",
+  "scene": "S05",
+  "start": 107.39,
+  "end": 110.97,
+  "seconds": 3.59,
+  "text": "This is how the decision is made today, one tester at a time."
+ },
+ {
+  "id": "s05_2",
+  "scene": "S05",
+  "start": 111.93,
+  "end": 114.93,
+  "seconds": 2.99,
+  "text": "Open the EWB board and find the tester."
+ },
+ {
+  "id": "s05_3",
+  "scene": "S05",
+  "start": 115.89,
+  "end": 120.2,
+  "seconds": 4.31,
+  "text": "Read its lot: 25 wafers left, and 43 hours of work."
+ },
+ {
+  "id": "s05_4",
+  "scene": "S05",
+  "start": 121.16,
+  "end": 126.28,
+  "seconds": 5.12,
+  "text": "Then open Statusphere, the tester's own log: is the real time close to the plan?"
+ },
+ {
+  "id": "s05_5",
+  "scene": "S05",
+  "start": 127.24,
+  "end": 137.58,
+  "seconds": 10.34,
+  "text": "Then judge, by a rule kept in memory. MH call it “plus six”: bring the next lot if the tester runs out before 1 a.m., 18 hours from the start of the shift."
+ },
+ {
+  "id": "s05_6",
+  "scene": "S05",
+  "start": 138.54,
+  "end": 142.9,
+  "seconds": 4.36,
+  "text": "This tester has more than 18 hours of work left, so its next lot waits."
+ },
+ {
+  "id": "s05_7",
+  "scene": "S05",
+  "start": 143.86,
+  "end": 148.16,
+  "seconds": 4.3,
+  "text": "Now do that for more than 80 testers: more than 90 minutes, every round."
+ },
+ {
+  "id": "s05b_1",
+  "scene": "S05B",
+  "start": 150.72,
+  "end": 153.89,
+  "seconds": 3.17,
+  "text": "Why do MH withdraw a whole day ahead? Two reasons."
+ },
+ {
+  "id": "s05b_2",
+  "scene": "S05B",
+  "start": 154.58,
+  "end": 160.58,
+  "seconds": 6,
+  "text": "Making the list takes more than 90 minutes, so MH do it once, and take a day's lots in one round."
+ },
+ {
+  "id": "s05b_3",
+  "scene": "S05B",
+  "start": 161.26,
+  "end": 166.8,
+  "seconds": 5.54,
+  "text": "And a lot takes about 1.3 to 2 hours to leave the Die Bank, so MH ask early."
+ },
+ {
+  "id": "s05b_4",
+  "scene": "S05B",
+  "start": 167.49,
+  "end": 170.4,
+  "seconds": 2.92,
+  "text": "This project takes on the first one: making the list."
+ },
+ {
+  "id": "s06_1",
+  "scene": "S06",
+  "start": 172.72,
+  "end": 179.64,
+  "seconds": 6.92,
+  "text": "The waste is the cross-check: MH compare the EWB with Statusphere, Camstar and IGS."
+ },
+ {
+  "id": "s06_2",
+  "scene": "S06",
+  "start": 180.26,
+  "end": 185.08,
+  "seconds": 4.81,
+  "text": "Our hypothesis: the hours on the EWB can be trusted on their own."
+ },
+ {
+  "id": "s06_3",
+  "scene": "S06",
+  "start": 185.7,
+  "end": 191.25,
+  "seconds": 5.55,
+  "text": "So we checked it more than 1,500 times, against the real end of each lot in Statusphere."
+ },
+ {
+  "id": "s06_4",
+  "scene": "S06",
+  "start": 191.88,
+  "end": 196.42,
+  "seconds": 4.54,
+  "text": "97 percent gave the same answer. So we trust the EWB."
+ },
+ {
+  "id": "s09_1",
+  "scene": "S09",
+  "start": 198.33,
+  "end": 203.92,
+  "seconds": 5.59,
+  "text": "Now a script adds the hours for every tester: the running lot, plus the lots already waiting."
+ },
+ {
+  "id": "s09_2",
+  "scene": "S09",
+  "start": 204.57,
+  "end": 210.51,
+  "seconds": 5.93,
+  "text": "MH press one button, and get a 24-hour list from 7 a.m., in four bands."
+ },
+ {
+  "id": "s09_3",
+  "scene": "S09",
+  "start": 211.16,
+  "end": 219.93,
+  "seconds": 8.76,
+  "text": "7 a.m. to 1 p.m. is a must: withdraw now. The other three bands are optional: MH can withdraw early when they have time."
+ },
+ {
+  "id": "s09_3b",
+  "scene": "S09",
+  "start": 221.18,
+  "end": 226.56,
+  "seconds": 5.38,
+  "text": "The must band adds two hours for the Die Bank, so the lot arrives before the tester runs out."
+ },
+ {
+  "id": "s09_4",
+  "scene": "S09",
+  "start": 227.21,
+  "end": 234.28,
+  "seconds": 7.07,
+  "text": "On the board, only what matters now: green is running, red is withdraw now, grey has no number, so MH check it."
+ },
+ {
+  "id": "s10_1",
+  "scene": "S10",
+  "start": 236.33,
+  "end": 243.18,
+  "seconds": 6.85,
+  "text": "The results. The decision round went from more than 90 minutes to 20, the best case in the day round we timed."
+ },
+ {
+  "id": "s10_2",
+  "scene": "S10",
+  "start": 243.81,
+  "end": 251.33,
+  "seconds": 7.53,
+  "text": "Then we checked the list against when each tester really ran out: 1,567 checks, 88 lots."
+ },
+ {
+  "id": "s10_3",
+  "scene": "S10",
+  "start": 251.97,
+  "end": 258.55,
+  "seconds": 6.58,
+  "text": "Every tester that ran out from 7 a.m. to 1 p.m. was in the must band: 100 percent."
+ },
+ {
+  "id": "s10_4",
+  "scene": "S10",
+  "start": 259.18,
+  "end": 264.87,
+  "seconds": 5.68,
+  "text": "1 to 7 p.m. was 95 percent; the night bands were 70 and 64."
+ },
+ {
+  "id": "s10_5",
+  "scene": "S10",
+  "start": 265.5,
+  "end": 271.49,
+  "seconds": 5.99,
+  "text": "The further away, the less sure. That is why only 7 to 1 is a must, and the rest is optional."
+ },
+ {
+  "id": "s11_1",
+  "scene": "S11",
+  "start": 272.91,
+  "end": 275.75,
+  "seconds": 2.84,
+  "text": "That gives back about 140 minutes a day."
+ },
+ {
+  "id": "s11_2",
+  "scene": "S11",
+  "start": 276.23,
+  "end": 282.41,
+  "seconds": 6.18,
+  "text": "By our model, the same team could serve about 13 more testers: cost avoided, not a job cut."
+ },
+ {
+  "id": "s11_3",
+  "scene": "S11",
+  "start": 282.88,
+  "end": 286.64,
+  "seconds": 3.76,
+  "text": "One button, the same list for anyone, and MH still decide."
+ },
+ {
+  "id": "s11_4",
+  "scene": "S11",
+  "start": 287.12,
+  "end": 293.16,
+  "seconds": 6.04,
+  "text": "Next: check the WIP every round, and shorten the 24-hour window, step by step."
+ }
+]

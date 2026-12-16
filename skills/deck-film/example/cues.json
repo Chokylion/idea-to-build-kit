@@ -1,0 +1,437 @@
+[
+ {
+  "t0": 1.174,
+  "t1": 3.884,
+  "text": "Every morning at Analog Devices Thailand,"
+ },
+ {
+  "t0": 3.964,
+  "t1": 7.501,
+  "text": "one question must be answered before work can go on."
+ },
+ {
+  "t0": 7.922,
+  "t1": 10.722,
+  "text": "Which tester should get its next lot of wafers?"
+ },
+ {
+  "t0": 11.143,
+  "t1": 14.218,
+  "text": "Answering it used to take more than 90 minutes."
+ },
+ {
+  "t0": 14.639,
+  "t1": 18.214,
+  "text": "This project brought the round we timed down to 20."
+ },
+ {
+  "t0": 19.247,
+  "t1": 22.985,
+  "text": "Wafer Sort tests every die on a wafer, before assembly."
+ },
+ {
+  "t0": 23.065,
+  "t1": 25.666,
+  "text": "Wafers travel in sets called lots."
+ },
+ {
+  "t0": 25.746,
+  "t1": 28.171,
+  "text": "Every lot is moved, prepared and checked"
+ },
+ {
+  "t0": 28.251,
+  "t1": 30.712,
+  "text": "by a Material Handler, or MH."
+ },
+ {
+  "t0": 30.792,
+  "t1": 33.497,
+  "text": "At the CSP station, three MH on each shift"
+ },
+ {
+  "t0": 33.577,
+  "t1": 36.322,
+  "text": "look after 84 testers."
+ },
+ {
+  "t0": 37.337,
+  "t1": 41.418,
+  "text": "First, MH decide which lots to withdraw from the Die Bank."
+ },
+ {
+  "t0": 42.054,
+  "t1": 45.459,
+  "text": "Then they push a cart from the MH station to the pass box,"
+ },
+ {
+  "t0": 45.539,
+  "t1": 49.546,
+  "text": "and collect six to eight lots: FOUPs and canisters."
+ },
+ {
+  "t0": 50.183,
+  "t1": 52.973,
+  "text": "At the desk they check each lot, print the setup sheet"
+ },
+ {
+  "t0": 53.053,
+  "t1": 56.061,
+  "text": "and make the ink map: about 14 minutes."
+ },
+ {
+  "t0": 56.697,
+  "t1": 60.102,
+  "text": "The Ricmar moves the wafers from a canister into a black FOUP:"
+ },
+ {
+  "t0": 60.182,
+  "t1": 62.76,
+  "text": "about 6 minutes of MH work."
+ },
+ {
+  "t0": 63.396,
+  "t1": 65.671,
+  "text": "An operator takes the lot to the tester."
+ },
+ {
+  "t0": 65.751,
+  "t1": 69.809,
+  "text": "Testing takes minutes or days, with no MH work."
+ },
+ {
+  "t0": 70.445,
+  "t1": 73.105,
+  "text": "After each test step, MH check the map:"
+ },
+ {
+  "t0": 73.185,
+  "t1": 75.787,
+  "text": "usually twice, 14 minutes each."
+ },
+ {
+  "t0": 76.424,
+  "t1": 78.719,
+  "text": "Then QA, and back to the Die Bank."
+ },
+ {
+  "t0": 78.799,
+  "t1": 81.963,
+  "text": "About an hour of MH work for every lot."
+ },
+ {
+  "t0": 83.291,
+  "t1": 86.965,
+  "text": "Where does a shift go? We logged the three MH on the floor."
+ },
+ {
+  "t0": 87.64,
+  "t1": 90.345,
+  "text": "Check Map alone is about half of their work,"
+ },
+ {
+  "t0": 90.425,
+  "t1": 93.575,
+  "text": "but fixing it means changing several systems."
+ },
+ {
+  "t0": 94.251,
+  "t1": 97.101,
+  "text": "The withdrawal decision is only 7 percent."
+ },
+ {
+  "t0": 97.181,
+  "t1": 99.816,
+  "text": "But it is reading and adding by hand,"
+ },
+ {
+  "t0": 99.896,
+  "t1": 103.637,
+  "text": "and it decides whether a tester gets its next lot on time."
+ },
+ {
+  "t0": 104.312,
+  "t1": 106.146,
+  "text": "So we fixed that first."
+ },
+ {
+  "t0": 107.326,
+  "t1": 111.323,
+  "text": "This is how the decision is made today, one tester at a time."
+ },
+ {
+  "t0": 111.874,
+  "t1": 115.277,
+  "text": "Open the EWB board and find the tester."
+ },
+ {
+  "t0": 115.828,
+  "t1": 120.553,
+  "text": "Read its lot: 25 wafers left, and 43 hours of work."
+ },
+ {
+  "t0": 121.104,
+  "t1": 124.089,
+  "text": "Then open Statusphere, the tester's own log:"
+ },
+ {
+  "t0": 124.169,
+  "t1": 126.631,
+  "text": "is the real time close to the plan?"
+ },
+ {
+  "t0": 127.183,
+  "t1": 130.998,
+  "text": "Then judge, by a rule kept in memory. MH call it “plus six”:"
+ },
+ {
+  "t0": 131.078,
+  "t1": 134.138,
+  "text": "bring the next lot if the tester runs out before 1 a.m.,"
+ },
+ {
+  "t0": 134.218,
+  "t1": 137.93,
+  "text": "18 hours from the start of the shift."
+ },
+ {
+  "t0": 138.482,
+  "t1": 141.367,
+  "text": "This tester has more than 18 hours of work left,"
+ },
+ {
+  "t0": 141.447,
+  "t1": 143.251,
+  "text": "so its next lot waits."
+ },
+ {
+  "t0": 143.802,
+  "t1": 146.077,
+  "text": "Now do that for more than 80 testers:"
+ },
+ {
+  "t0": 146.157,
+  "t1": 148.508,
+  "text": "more than 90 minutes, every round."
+ },
+ {
+  "t0": 150.664,
+  "t1": 154.244,
+  "text": "Why do MH withdraw a whole day ahead? Two reasons."
+ },
+ {
+  "t0": 154.519,
+  "t1": 157.254,
+  "text": "Making the list takes more than 90 minutes,"
+ },
+ {
+  "t0": 157.334,
+  "t1": 160.928,
+  "text": "so MH do it once, and take a day's lots in one round."
+ },
+ {
+  "t0": 161.202,
+  "t1": 165.467,
+  "text": "And a lot takes about 1.3 to 2 hours to leave the Die Bank,"
+ },
+ {
+  "t0": 165.547,
+  "t1": 167.15,
+  "text": "so MH ask early."
+ },
+ {
+  "t0": 167.425,
+  "t1": 170.753,
+  "text": "This project takes on the first one: making the list."
+ },
+ {
+  "t0": 172.661,
+  "t1": 175.026,
+  "text": "The waste is the cross-check:"
+ },
+ {
+  "t0": 175.106,
+  "t1": 179.987,
+  "text": "MH compare the EWB with Statusphere, Camstar and IGS."
+ },
+ {
+  "t0": 180.205,
+  "t1": 182.61,
+  "text": "Our hypothesis: the hours on the EWB"
+ },
+ {
+  "t0": 182.69,
+  "t1": 185.426,
+  "text": "can be trusted on their own."
+ },
+ {
+  "t0": 185.644,
+  "t1": 188.159,
+  "text": "So we checked it more than 1,500 times,"
+ },
+ {
+  "t0": 188.239,
+  "t1": 191.601,
+  "text": "against the real end of each lot in Statusphere."
+ },
+ {
+  "t0": 191.819,
+  "t1": 195.119,
+  "text": "97 percent gave the same answer."
+ },
+ {
+  "t0": 195.199,
+  "t1": 196.767,
+  "text": "So we trust the EWB."
+ },
+ {
+  "t0": 198.27,
+  "t1": 201.08,
+  "text": "Now a script adds the hours for every tester:"
+ },
+ {
+  "t0": 201.16,
+  "t1": 204.27,
+  "text": "the running lot, plus the lots already waiting."
+ },
+ {
+  "t0": 204.514,
+  "t1": 206.069,
+  "text": "MH press one button,"
+ },
+ {
+  "t0": 206.149,
+  "t1": 210.859,
+  "text": "and get a 24-hour list from 7 a.m., in four bands."
+ },
+ {
+  "t0": 211.103,
+  "t1": 214.293,
+  "text": "7 a.m. to 1 p.m. is a must: withdraw now."
+ },
+ {
+  "t0": 214.373,
+  "t1": 216.608,
+  "text": "The other three bands are optional:"
+ },
+ {
+  "t0": 216.688,
+  "t1": 220.277,
+  "text": "MH can withdraw early when they have time."
+ },
+ {
+  "t0": 221.121,
+  "t1": 223.876,
+  "text": "The must band adds two hours for the Die Bank,"
+ },
+ {
+  "t0": 223.956,
+  "t1": 226.907,
+  "text": "so the lot arrives before the tester runs out."
+ },
+ {
+  "t0": 227.151,
+  "t1": 229.226,
+  "text": "On the board, only what matters now:"
+ },
+ {
+  "t0": 229.306,
+  "t1": 231.756,
+  "text": "green is running, red is withdraw now,"
+ },
+ {
+  "t0": 231.836,
+  "t1": 234.631,
+  "text": "grey has no number, so MH check it."
+ },
+ {
+  "t0": 236.268,
+  "t1": 240.683,
+  "text": "The results. The decision round went from more than 90 minutes"
+ },
+ {
+  "t0": 240.763,
+  "t1": 243.526,
+  "text": "to 20, the best case in the day round we timed."
+ },
+ {
+  "t0": 243.748,
+  "t1": 245.368,
+  "text": "Then we checked the list against"
+ },
+ {
+  "t0": 245.448,
+  "t1": 251.684,
+  "text": "when each tester really ran out: 1,567 checks, 88 lots."
+ },
+ {
+  "t0": 251.906,
+  "t1": 256.101,
+  "text": "Every tester that ran out from 7 a.m. to 1 p.m."
+ },
+ {
+  "t0": 256.181,
+  "t1": 258.901,
+  "text": "was in the must band: 100 percent."
+ },
+ {
+  "t0": 259.122,
+  "t1": 261.732,
+  "text": "1 to 7 p.m. was 95 percent;"
+ },
+ {
+  "t0": 261.812,
+  "t1": 265.215,
+  "text": "the night bands were 70 and 64."
+ },
+ {
+  "t0": 265.437,
+  "t1": 267.352,
+  "text": "The further away, the less sure."
+ },
+ {
+  "t0": 267.432,
+  "t1": 269.957,
+  "text": "That is why only 7 to 1 is a must,"
+ },
+ {
+  "t0": 270.037,
+  "t1": 271.839,
+  "text": "and the rest is optional."
+ },
+ {
+  "t0": 272.85,
+  "t1": 276.087,
+  "text": "That gives back about 140 minutes a day."
+ },
+ {
+  "t0": 276.167,
+  "t1": 279.912,
+  "text": "By our model, the same team could serve about 13 more testers:"
+ },
+ {
+  "t0": 279.992,
+  "t1": 282.741,
+  "text": "cost avoided, not a job cut."
+ },
+ {
+  "t0": 282.821,
+  "t1": 284.906,
+  "text": "One button, the same list for anyone,"
+ },
+ {
+  "t0": 284.986,
+  "t1": 286.975,
+  "text": "and MH still decide."
+ },
+ {
+  "t0": 287.055,
+  "t1": 289.77,
+  "text": "Next: check the WIP every round,"
+ },
+ {
+  "t0": 289.85,
+  "t1": 293.509,
+  "text": "and shorten the 24-hour window, step by step."
+ }
+]

@@ -1,0 +1,307 @@
+[
+ {
+  "id": "s01_1",
+  "scene": "S01",
+  "text": "Every morning at Analog Devices Thailand, | one question must be answered before work can go on.",
+  "say": "Every morning at Analog Devices Thailand, | one question must be answered before work can go on."
+ },
+ {
+  "id": "s01_2",
+  "scene": "S01",
+  "text": "Which tester should get its next lot of wafers?",
+  "say": "Which tester should get its next lot of wafers?"
+ },
+ {
+  "id": "s01_3",
+  "scene": "S01",
+  "text": "Answering it used to take more than 90 minutes.",
+  "say": "Answering it used to take more than ninety minutes.",
+  "slow": 0.04
+ },
+ {
+  "id": "s01_4",
+  "scene": "S01",
+  "text": "This project brought the round we timed down to 20.",
+  "say": "This project brought the round we timed down to twenty.",
+  "slow": 0.03
+ },
+ {
+  "id": "s02_1",
+  "scene": "S02",
+  "text": "Wafer Sort tests every die on a wafer, before assembly.",
+  "say": "Wafer Sort tests every die on a wafer, before assembly."
+ },
+ {
+  "id": "s02_2",
+  "scene": "S02",
+  "text": "Wafers travel in sets called lots.",
+  "say": "Wafers travel in sets, called lots."
+ },
+ {
+  "id": "s02_3",
+  "scene": "S02",
+  "text": "Every lot is moved, prepared and checked | by a Material Handler, or MH.",
+  "say": "Every lot is moved, prepared and checked | by a Material Handler, or M H.",
+  "slow": 0.03
+ },
+ {
+  "id": "s02_4",
+  "scene": "S02",
+  "text": "At the CSP station, three MH on each shift | look after 84 testers.",
+  "say": "At the C S P station, three M H on each shift | look after eighty-four testers."
+ },
+ {
+  "id": "s03_1",
+  "scene": "S03",
+  "text": "First, MH decide which lots to withdraw from the Die Bank.",
+  "say": "First, M H decide which lots to withdraw from the Die Bank."
+ },
+ {
+  "id": "s03_2",
+  "scene": "S03",
+  "text": "Then they push a cart from the MH station to the pass box, | and collect six to eight lots: FOUPs and canisters.",
+  "say": "Then they push a cart from the M H station to the pass box, | and collect six to eight lots: foops and canisters."
+ },
+ {
+  "id": "s03_3",
+  "scene": "S03",
+  "text": "At the desk they check each lot, print the setup sheet | and make the ink map: about 14 minutes.",
+  "say": "At the desk, they check each lot, print the setup sheet, | and make the ink map. About fourteen minutes."
+ },
+ {
+  "id": "s03_4",
+  "scene": "S03",
+  "text": "The Ricmar moves the wafers from a canister into a black FOUP: | about 6 minutes of MH work.",
+  "say": "The Rickmar moves the wafers from a canister into a black foop. | About six minutes of M H work."
+ },
+ {
+  "id": "s03_5",
+  "scene": "S03",
+  "text": "An operator takes the lot to the tester. | Testing takes minutes or days, with no MH work.",
+  "say": "An operator takes the lot to the tester. | Testing takes minutes, or days, with no M H work."
+ },
+ {
+  "id": "s03_6",
+  "scene": "S03",
+  "text": "After each test step, MH check the map: | usually twice, 14 minutes each.",
+  "say": "After each test step, M H check the map. | Usually twice, fourteen minutes each."
+ },
+ {
+  "id": "s03_7",
+  "scene": "S03",
+  "text": "Then QA, and back to the Die Bank. | About an hour of MH work for every lot.",
+  "say": "Then Q A, and back to the Die Bank. | About an hour of M H work, for every lot.",
+  "slow": 0.03
+ },
+ {
+  "id": "s04_1",
+  "scene": "S04",
+  "text": "Where does a shift go? We logged the three MH on the floor.",
+  "say": "Where does a shift go? We logged the three M H on the floor."
+ },
+ {
+  "id": "s04_2",
+  "scene": "S04",
+  "text": "Check Map alone is about half of their work, | but fixing it means changing several systems.",
+  "say": "Check Map alone is about half of their work. | But fixing it means changing several systems."
+ },
+ {
+  "id": "s04_3",
+  "scene": "S04",
+  "text": "The withdrawal decision is only 7 percent. | But it is reading and adding by hand, | and it decides whether a tester gets its next lot on time.",
+  "say": "The withdrawal decision is only seven percent. | But it is reading and adding by hand, | and it decides whether a tester gets its next lot on time."
+ },
+ {
+  "id": "s04_4",
+  "scene": "S04",
+  "text": "So we fixed that first.",
+  "say": "So we fixed that first.",
+  "slow": 0.04
+ },
+ {
+  "id": "s05_1",
+  "scene": "S05",
+  "text": "This is how the decision is made today, one tester at a time.",
+  "say": "This is how the decision is made today, one tester at a time."
+ },
+ {
+  "id": "s05_2",
+  "scene": "S05",
+  "text": "Open the EWB board and find the tester.",
+  "say": "Open the E W B board, and find the tester."
+ },
+ {
+  "id": "s05_3",
+  "scene": "S05",
+  "text": "Read its lot: 25 wafers left, and 43 hours of work.",
+  "say": "Read its lot: twenty-five wafers left, and forty-three hours of work."
+ },
+ {
+  "id": "s05_4",
+  "scene": "S05",
+  "text": "Then open Statusphere, the tester's own log: | is the real time close to the plan?",
+  "say": "Then open Status-sphere, the tester's own log: | is the real time close to the plan?"
+ },
+ {
+  "id": "s05_5",
+  "scene": "S05",
+  "text": "Then judge, by a rule kept in memory. MH call it “plus six”: | bring the next lot if the tester runs out before 1 a.m., | 18 hours from the start of the shift.",
+  "say": "Then judge, by a rule kept in memory. M H call it plus six: | bring the next lot if the tester runs out before one A M, | eighteen hours from the start of the shift."
+ },
+ {
+  "id": "s05_6",
+  "scene": "S05",
+  "text": "This tester has more than 18 hours of work left, | so its next lot waits.",
+  "say": "This tester has more than eighteen hours of work left, | so its next lot waits."
+ },
+ {
+  "id": "s05_7",
+  "scene": "S05",
+  "text": "Now do that for more than 80 testers: | more than 90 minutes, every round.",
+  "say": "Now do that for more than eighty testers. | More than ninety minutes, every round.",
+  "slow": 0.03
+ },
+ {
+  "id": "s05b_1",
+  "scene": "S05B",
+  "text": "Why do MH withdraw a whole day ahead? Two reasons.",
+  "say": "Why do M H withdraw a whole day ahead? Two reasons."
+ },
+ {
+  "id": "s05b_2",
+  "scene": "S05B",
+  "text": "Making the list takes more than 90 minutes, | so MH do it once, and take a day's lots in one round.",
+  "say": "Making the list takes more than ninety minutes, | so M H do it once, and take a day's lots in one round."
+ },
+ {
+  "id": "s05b_3",
+  "scene": "S05B",
+  "text": "And a lot takes about 1.3 to 2 hours to leave the Die Bank, | so MH ask early.",
+  "say": "And a lot takes about one point three to two hours to leave the Die Bank, | so M H ask early."
+ },
+ {
+  "id": "s05b_4",
+  "scene": "S05B",
+  "text": "This project takes on the first one: making the list.",
+  "say": "This project takes on the first one: making the list.",
+  "slow": 0.03
+ },
+ {
+  "id": "s06_1",
+  "scene": "S06",
+  "text": "The waste is the cross-check: | MH compare the EWB with Statusphere, Camstar and IGS.",
+  "say": "The waste is the cross-check: | M H compare the E W B with Status-sphere, Camstar, and I G S."
+ },
+ {
+  "id": "s06_2",
+  "scene": "S06",
+  "text": "Our hypothesis: the hours on the EWB | can be trusted on their own.",
+  "say": "Our hypothesis: the hours on the E W B | can be trusted on their own."
+ },
+ {
+  "id": "s06_3",
+  "scene": "S06",
+  "text": "So we checked it more than 1,500 times, | against the real end of each lot in Statusphere.",
+  "say": "So we checked it more than fifteen hundred times, | against the real end of each lot in Status-sphere."
+ },
+ {
+  "id": "s06_4",
+  "scene": "S06",
+  "text": "97 percent gave the same answer. | So we trust the EWB.",
+  "say": "Ninety-seven percent gave the same answer. | So we trust the E W B.",
+  "slow": 0.03
+ },
+ {
+  "id": "s09_1",
+  "scene": "S09",
+  "text": "Now a script adds the hours for every tester: | the running lot, plus the lots already waiting.",
+  "say": "Now a script adds the hours for every tester: | the running lot, plus the lots already waiting."
+ },
+ {
+  "id": "s09_2",
+  "scene": "S09",
+  "text": "MH press one button, | and get a 24-hour list from 7 a.m., in four bands.",
+  "say": "M H press one button, | and get a twenty-four-hour list from seven a.m., in four bands.",
+  "slow": 0.03
+ },
+ {
+  "id": "s09_3",
+  "scene": "S09",
+  "text": "7 a.m. to 1 p.m. is a must: withdraw now. | The other three bands are optional: | MH can withdraw early when they have time.",
+  "say": "Seven a.m. to one p.m. is a must: withdraw now. | The other three bands are optional: | M H can withdraw early, when they have time.",
+  "after": 0.6
+ },
+ {
+  "id": "s09_3b",
+  "scene": "S09",
+  "text": "The must band adds two hours for the Die Bank, | so the lot arrives before the tester runs out.",
+  "say": "The must band adds two hours for the Die Bank, | so the lot arrives before the tester runs out."
+ },
+ {
+  "id": "s09_4",
+  "scene": "S09",
+  "text": "On the board, only what matters now: | green is running, red is withdraw now, | grey has no number, so MH check it.",
+  "say": "On the board, only what matters now: | green is running, red is withdraw now, | grey has no number, so M H check it."
+ },
+ {
+  "id": "s10_1",
+  "scene": "S10",
+  "text": "The results. The decision round went from more than 90 minutes | to 20, the best case in the day round we timed.",
+  "say": "The results. The decision round went from more than ninety minutes, | to twenty: the best case, in the day round we timed.",
+  "slow": 0.03
+ },
+ {
+  "id": "s10_2",
+  "scene": "S10",
+  "text": "Then we checked the list against | when each tester really ran out: 1,567 checks, 88 lots.",
+  "say": "Then we checked the list against | when each tester really ran out: one thousand five hundred sixty-seven checks, eighty-eight lots.",
+  "slow": 0.05
+ },
+ {
+  "id": "s10_3",
+  "scene": "S10",
+  "text": "Every tester that ran out from 7 a.m. to 1 p.m. | was in the must band: 100 percent.",
+  "say": "Every tester that ran out from seven a.m. to one p.m. | was in the must band: one hundred percent.",
+  "slow": 0.03
+ },
+ {
+  "id": "s10_4",
+  "scene": "S10",
+  "text": "1 to 7 p.m. was 95 percent; | the night bands were 70 and 64.",
+  "say": "One to seven p.m. was ninety-five percent; | the night bands were seventy, and sixty-four."
+ },
+ {
+  "id": "s10_5",
+  "scene": "S10",
+  "text": "The further away, the less sure. | That is why only 7 to 1 is a must, | and the rest is optional.",
+  "say": "The further away, the less sure. | That is why only seven to one is a must, | and the rest is optional.",
+  "slow": 0.03
+ },
+ {
+  "id": "s11_1",
+  "scene": "S11",
+  "text": "That gives back about 140 minutes a day.",
+  "say": "That gives back about one hundred and forty minutes a day.",
+  "slow": 0.03
+ },
+ {
+  "id": "s11_2",
+  "scene": "S11",
+  "text": "By our model, the same team could serve about 13 more testers: | cost avoided, not a job cut.",
+  "say": "By our model, the same team could serve about thirteen more testers. | Cost avoided, not a job cut."
+ },
+ {
+  "id": "s11_3",
+  "scene": "S11",
+  "text": "One button, the same list for anyone, | and MH still decide.",
+  "say": "One button, the same list for anyone, | and M H still decide.",
+  "slow": 0.04
+ },
+ {
+  "id": "s11_4",
+  "scene": "S11",
+  "text": "Next: check the WIP every round, | and shorten the 24-hour window, step by step.",
+  "say": "Next: check the W I P every round, | and shorten the twenty-four hour window, step by step.",
+  "slow": 0.03
+ }
+]

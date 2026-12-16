@@ -1,0 +1,50 @@
+{
+  "source": "MH Layout.pdf (project owner, 26 Nov 2026); colour marks drawn by the project owner",
+  "note": "Positions are % of the drawn floor area on the page (x from the left edge, y from the top edge). The drawing has no scale bar: no metres are derived.",
+  "floor_area_px_at_300dpi": [
+    739,
+    0,
+    2733,
+    2479
+  ],
+  "marks": {
+    "mh_csp_desk_blue": {
+      "x0": 65.2,
+      "y0": 25.9,
+      "x1": 81.5,
+      "y1": 31.1
+    },
+    "ricmar_2_green": {
+      "x0": 78.4,
+      "y0": 17.9,
+      "x1": 87.2,
+      "y1": 25.9
+    },
+    "ricmar_3_green": {
+      "x0": 91.9,
+      "y0": 18.0,
+      "x1": 99.1,
+      "y1": 26.2
+    },
+    "ink_map_generator_orange": {
+      "x0": 92.7,
+      "y0": 27.3,
+      "x1": 99.9,
+      "y1": 32.1
+    },
+    "pass_box_red": {
+      "x0": 0.1,
+      "y0": 92.1,
+      "x1": 8.8,
+      "y1": 98.1
+    }
+  },
+  "route_red_line": {
+    "start": "pass box",
+    "end": "left edge of the MH CSP desk",
+    "vertical_leg_x_percent": 8.5,
+    "horizontal_leg_y_percent": 27.6,
+    "vertical_leg_share_of_route_percent": 58.1,
+    "horizontal_leg_share_of_route_percent": 41.9
+  }
+}

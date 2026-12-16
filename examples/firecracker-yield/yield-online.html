@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>Firecracker Yield · จอใหญ่ (Lobby)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="shared/theme.css">
+<link rel="stylesheet" href="shared/glass.css">
+</head><body>
+
+<div id="lobby">
+  <div class="bg"><canvas id="bgfx" width="960" height="540"></canvas><div class="vig"></div></div>
+  <header class="bar">
+    <div class="brand"><span class="logo">🧨</span><div><p class="eyebrow"><i class="dot"></i>KAIZEN 2027 · 新春 · LOBBY</p><h1>Firecracker <b>Yield</b></h1></div></div>
+    <div class="count glass"><b id="lbN">0</b><span>คนในห้อง<small>IN THE LOBBY</small></span></div>
+    <div class="sp"></div>
+    <div class="tools glass">
+      <button id="bShuffle" title="กด R"><i>🎲</i>สุ่มทีม</button><button id="bBots" title="กด B"><i>🤖</i>+บอท</button><button id="bAdmin" title="กด A"><i>🔑</i>Admin</button><button id="bFull" title="กด F"><i>⛶</i>เต็มจอ</button>
+    </div>
+    <button id="bStart" class="gbtn go" title="กด Space">▶ START</button>
+  </header>
+  <aside class="qr glass">
+    <p class="eyebrow"><i class="dot"></i>SCAN TO JOIN · 扫码</p>
+    <div class="qrbox"><canvas id="qrc" width="600" height="600"></canvas></div>
+    <div class="code" id="lbCode">····</div>
+    <div class="url" id="lbUrl"></div>
+    <ol class="steps"><li>เปิดกล้องมือถือ สแกน QR</li><li>ใส่ชื่อ และแผนก</li><li>ลากนิ้วเพื่อเดินในห้องนี้</li></ol>
+    <div class="net" id="lbNet"></div>
+    <div class="lamp"><div class="masc">🏮</div></div>
+  </aside>
+  <main class="field glass"><canvas id="fld" width="1456" height="808"></canvas><i class="sheen"></i>
+    <div class="empty" id="lbEmpty">รอผู้เล่นคนแรก<small>สแกน QR ทางซ้าย แล้วลากนิ้วบนมือถือเพื่อเดินในห้องนี้</small></div></main>
+  <footer class="dock glass" id="lbChips"></footer>
+</div>
+
+<div id="endov" class="off"><div class="card glass">
+  <h2 id="enWin">🏆</h2><div class="sub">FINAL YIELD · 收工</div>
+  <div class="bars" id="enBars"></div><div class="top" id="enTop"></div>
+  <div class="hint">กด Space หรือปุ่มในหน้า Admin เพื่อกลับ Lobby · ทุกคนอยู่ในห้องต่อ ไม่ต้องสแกนใหม่</div>
+</div></div>
+
+<div id="adminpop"><div class="card glass">
+  <p>สแกนเพื่อเปิดหน้า Admin บนมือถือ/เครื่องอื่น</p>
+  <canvas id="adq" width="520" height="520"></canvas>
+  <div class="pin" id="adPin"></div>
+  <p id="adUrl" style="font-size:14px;opacity:.7"></p>
+  <p>อย่าฉายหน้านี้ค้างไว้ · กด A อีกครั้งเพื่อปิด</p>
+</div></div>
+
+<script src="shared/theme.js"></script>
+<script src="shared/qrcode.js"></script>
+<script src="shared/proto.js"></script>
+<script src="shared/net.js"></script>
+<script>
+// FIRECRACKER YIELD — the big screen. This page only DRAWS. The game itself (rules, clock, networking) runs in a
+// worker thread (shared/game.js), so a slow frame here can never make the phones lag. The worker tells this page what
+// to draw; this page tells the worker what the operator pressed.
+const CX = 700, CY = 520, R0 = 470, R1 = 230, CELL = 12, GN = P.GN, GX = CX - GN * CELL / 2, GY = CY - GN * CELL / 2;
+const TEAMS = P.TEAMS, Q = K.params, $ = id => document.getElementById(id), clamp = K.clamp;
+let LW = 1920, LH = 1080, FW = 1456, FH = 808;      // stage and lobby-room size in design pixels; layout() fits them to the window
+
+// ---------- this screen's identity survives a refresh: same room code, same players ----------
+const SAVE = 'kz27host';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(SAVE) || '{}'); } catch { }
+if (!saved.code || Q.has('fresh') || Date.now() - (saved.at || 0) > 6 * 3600e3)
+  saved = { code: Q.get('room') || Net.newCode(), key: Net.newKey(), pin: String(100000 + Math.floor(Math.random() * 900000)), roster: [], dur: 150 };
+const persist = () => { saved.at = Date.now(); try { localStorage.setItem(SAVE, JSON.stringify(saved)); } catch { } };
+
+// ---------- a copy of the game's state, kept up to date by the worker ----------
+let code = saved.code, DUR = saved.dur || 150, locked = false, phase = 'lobby', clock = 0, R = R0, simHz = 0, asleep = false;
+let own = new Int8Array(GN * GN).fill(-1), trail = new Int16Array(GN * GN), winner = null, endTop = [];
+let sc = TEAMS.map((tm, k) => ({ k, name: tm.name, zh: tm.zh, color: tm.color, pct: 0 }));
+const pl = [];                       // by id
+let roster = [];                     // everyone in the room, by id
+let boxes = [], lasers = [], itemsOn = true;      // mystery boxes on the wafer (die numbers), laser beams being shown
+const net = { status: 'connecting', inst: [], swaps: 0, drops: 0, ping: { n: 0, med: 0, p95: 0, max: 0, slow: 0 }, info() { return this.inst; } };
+const active = () => roster.slice(), humans = () => roster.filter(p => !p.bot), online = () => roster.filter(p => !p.bot && p.on);
+function teamCounts() { const c = [0, 0, 0, 0]; for (const p of roster) c[p.team]++; return c; }
+const avR = () => Math.round(clamp(Math.sqrt(FW * FH * 0.2 / Math.max(1, roster.length) / Math.PI), 30, 76) / 2) * 2;
+
+const game = new Worker('shared/game.js' + location.search);
+const act = (c, m) => game.postMessage({ t: 'act', c, m });
+game.onerror = e => { $('lbNet').textContent = '✕ เกมเริ่มไม่ได้: ' + (e.message || 'worker'); };
+game.onmessage = e => {
+  const m = e.data;
+  if (m.t === 'st') {
+    clock = m.clock; R = m.R; simHz = m.hz; const b = m.b;
+    for (let i = 0, W = m.w || 9; i < b.length; i += W) {
+      const p = pl[b[i]]; if (!p) continue; p.x = b[i + 1]; p.y = b[i + 2]; p.a = b[i + 3]; p.dead = b[i + 4]; p.lx = b[i + 5]; p.ly = b[i + 6]; p.emote = b[i + 7]; p.on = b[i + 8] === 1; p.left = b[i + 8] === 2;
+      p.boost = b[i + 9] || 0; p.wide = b[i + 10] || 0; p.laser = b[i + 11] || 0; p.mult = b[i + 12] || 1;      // what the player holds from a mystery box, and their score multiplier
+    }
+  }
+  else if (m.t === 'map') { own = m.own; trail = m.trail; }
+  else if (m.t === 'bx') boxes = m.b;
+  else if (m.t === 'ro') {
+    const now = performance.now(), ids = new Set(); code = m.code; DUR = m.dur; locked = m.lock;
+    roster = m.list.map(r => {
+      let p = pl[r[0]]; ids.add(r[0]);
+      if (!p || p.name !== r[1]) p = pl[r[0]] = { id: r[0], born: now, x: CX, y: CY, a: 0, dead: 0, lx: FW / 2, ly: FH / 2, emote: 0, on: true, left: false };
+      p.name = r[1]; p.dept = r[2]; p.team = r[3]; p.bot = !!r[4]; p.av = r[5]; p.caps = r[6]; p.cuts = r[7]; return p;
+    });
+    for (let i = 0; i < pl.length; i++) if (pl[i] && !ids.has(i)) pl[i] = undefined;
+    chipSig = '';
+  }
+  else if (m.t === 'sc') { sc = TEAMS.map((tm, k) => ({ k, name: tm.name, zh: tm.zh, color: tm.color, pct: m.pct[k] })).sort((a, b) => b.pct - a.pct); for (const p of roster) { p.caps = 0; p.cuts = 0; } for (const c of m.caps) { const p = pl[c[0]]; if (p) { p.caps = c[1]; p.cuts = c[2]; } } }
+  else if (m.t === 'fx') for (const f of m.e) {
+    if (f[0] === 'log') K.log(f[1]);
+    else if (f[0] === 'burst') K.burst(f[1], f[2], f[3], f[4], f[5], f[6]);
+    else if (f[0] === 'pop') K.pop(f[1], f[2], f[3], f[4], f[5]);
+    else if (f[0] === 'lfx') lobbyFx(f[1], f[2], f[3], f[4]);
+    else if (f[0] === 'shell') { if (lobbyOn) shell(BW * (0.25 + Math.random() * 0.6), BH * (0.15 + Math.random() * 0.3), f[1]); }
+    else if (f[0] === 'shellAt') shell((f[1] + K.ox) / K.W * BW, (f[2] + K.oy) / K.H * BH, f[3]);
+    else if (f[0] === 'win') { for (let n = 0; n < 7; n++) setTimeout(() => shell(BW * (0.08 + Math.random() * 0.84), BH * (0.1 + Math.random() * 0.6), n % 2 ? GOLD : TEAMS[f[1]].rgb), n * 260); }
+    else if (f[0] === 'clear') K.feed = [];
+    else if (f[0] === 'laser') lasers.push({ x1: f[1], y1: f[2], x2: f[3], y2: f[4], rgb: f[5], t: K.t });
+  }
+  else if (m.t === 'net') { const c0 = code; net.status = m.status; net.inst = m.inst; net.swaps = m.swaps; net.drops = m.drops; net.ping = m.ping; net.late = Math.max(net.late || 0, m.late); net.buf = Math.max(net.buf || 0, m.buf); net.tick = Math.max(net.tick || 0, m.tick); code = m.code; locked = m.locked; DUR = m.dur; itemsOn = m.items !== false; if (code !== c0 || !qrDone) makeQR(); chipSig = ''; }
+  else if (m.t === 'phase') {
+    phase = m.ph; DUR = m.dur;
+    if (m.ph === 'end') { sc = m.sc.map(([k, pct]) => ({ k, name: TEAMS[k].name, zh: TEAMS[k].zh, color: TEAMS[k].color, pct })); winner = sc[0]; endTop = m.top; fillEnd(); }
+    setView();
+  }
+  else if (m.t === 'save') { saved.code = m.code; saved.dur = m.dur; saved.roster = m.roster; persist(); }
+  else if (m.t === 'nap') {
+    asleep = true; $('lbEmpty').innerHTML = 'ห้องพักอยู่ 😴<small>ไม่มีใครในห้องนานแล้ว · กดปุ่มใดก็ได้เพื่อเปิดห้องอีกครั้ง (รหัสห้องเดิม)</small>'; $('lbEmpty').style.opacity = 1; $('lbNet').textContent = '○ ห้องปิดชั่วคราว';
+    const wake = () => location.reload(); addEventListener('keydown', wake, { once: true }); addEventListener('pointerdown', wake, { once: true });
+  }
+};
+game.postMessage({ t: 'init', saved, FW, FH });
+
+// ---------- keep it smooth on a slow computer: watch the frame rate and switch effects off in two steps ----------
+let QL = Q.has('q') ? clamp(+Q.get('q') | 0, 0, 2) : 0, fpsE = 60, slowSince = 0, lastPerf = 0, frameNo = 0;
+function perf(now) {
+  frameNo++;
+  if (lastPerf) fpsE += (1000 / Math.max(1, now - lastPerf) - fpsE) * 0.05; lastPerf = now;
+  if (Q.has('q') || document.hidden) return;
+  if (fpsE < 42 && QL < 2) { if (!slowSince) slowSince = now; else if (now - slowSince > 3000) { QL++; slowSince = now + 4000; fpsE = 60; } } else if (fpsE >= 42) slowSince = 0;
+}
+
+// ---------- light ----------
+// Everything that glows is drawn additively ("lighter"), so light adds up the way real light does: where two orbs, a
+// firework and a beam overlap it gets brighter, not muddier. Sprites are drawn once and scaled when used, so a room that
+// grows from 5 to 100 people never redraws them.
+const EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif', BR = 64, OPAD = 8, TFS = 26, sprites = new Map();
+const hot = v => Math.min(255, v + 110);
+function soft(r, g, b, core = 0.5) {                  // a soft round light, white-hot in the middle
+  const key = 's' + r + ',' + g + ',' + b + ',' + core; let c = sprites.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(' + hot(r) + ',' + hot(g) + ',' + hot(b) + ',1)'); gr.addColorStop(core * 0.35, 'rgba(' + r + ',' + g + ',' + b + ',0.85)');
+  gr.addColorStop(core, 'rgba(' + r + ',' + g + ',' + b + ',0.30)'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128); sprites.set(key, c); return c;
+}
+function star() {                                     // a four-point glint
+  let c = sprites.get('star'); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+  for (const [sx, sy] of [[1, 0.09], [0.09, 1]]) { x.save(); x.translate(48, 48); x.scale(sx, sy); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 48); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 48, 0, 7); x.fill(); x.restore(); }
+  const gr = x.createRadialGradient(48, 48, 0, 48, 48, 12); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(36, 36, 24, 24);
+  sprites.set('star', c); return c;
+}
+// A glass ball lit from inside: dark body, colour pooling at the bottom, a bright rim, a soft window highlight and a hard glint.
+function orb(av, team) {
+  const key = 'o' + av + '|' + team; let c = sprites.get(key); if (c) return c;
+  const r = BR, S = (r + OPAD) * 2, d = 2, m = S / 2, [cr, cg, cb] = TEAMS[team].rgb, col = cr + ',' + cg + ',' + cb;
+  c = document.createElement('canvas'); c.width = c.height = S * d; const g = c.getContext('2d'); g.scale(d, d);
+  let gr = g.createRadialGradient(m, m - r * 0.2, r * 0.1, m, m, r); gr.addColorStop(0, 'rgba(52,16,30,0.80)'); gr.addColorStop(1, 'rgba(12,3,8,0.94)');
+  g.beginPath(); g.arc(m, m, r, 0, 7); g.fillStyle = gr; g.fill();
+  g.save(); g.clip();
+  g.globalCompositeOperation = 'lighter';
+  gr = g.createRadialGradient(m, m + r * 0.66, 0, m, m + r * 0.66, r * 1.2); gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(0.42, 'rgba(' + col + ',0.40)'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  gr = g.createLinearGradient(0, m - r, 0, m + r * 0.15); gr.addColorStop(0, 'rgba(255,240,225,0.26)'); gr.addColorStop(1, 'rgba(255,240,225,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.globalCompositeOperation = 'source-over';
+  g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  g.font = Math.round(r * 1.08) + 'px ' + EMO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(P.AVATARS[av], m, m + r * 0.06);
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.globalCompositeOperation = 'lighter';
+  gr = g.createRadialGradient(m, m, r * 0.68, m, m, r); gr.addColorStop(0, 'rgba(' + col + ',0)'); gr.addColorStop(0.72, 'rgba(' + col + ',0.40)'); gr.addColorStop(1, 'rgba(' + hot(cr) + ',' + hot(cg) + ',' + hot(cb) + ',1)');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = r * 0.05; g.lineCap = 'round'; g.beginPath(); g.arc(m, m, r * 0.86, Math.PI * 0.16, Math.PI * 0.42); g.stroke();
+  g.save(); g.translate(m - r * 0.36, m - r * 0.5); g.rotate(-0.62); g.scale(1, 0.48);
+  gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.52); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.32)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 0.52, 0, 7); g.fill(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(m - r * 0.5, m - r * 0.56, r * 0.05, 0, 7); g.fill();
+  g.restore();
+  g.lineWidth = 1.5; g.strokeStyle = 'rgba(' + hot(cr) + ',' + hot(cg) + ',' + hot(cb) + ',0.9)'; g.beginPath(); g.arc(m, m, r - 0.75, 0, 7); g.stroke();
+  sprites.set(key, c); return c;
+}
+function nameTag(p) {
+  const live = p.on || p.bot ? 1 : 0, key = p.name + '|' + p.dept + '|' + p.team + '|' + live;
+  if (p.tag && p.tagKey === key) return p.tag;
+  const fs = TFS, d = 2, M = 14, mc = nameTag.m || (nameTag.m = document.createElement('canvas').getContext('2d')), col = TEAMS[p.team].color;
+  mc.font = '600 ' + fs + 'px Mitr'; const w1 = mc.measureText(p.name).width; mc.font = '600 ' + Math.round(fs * 0.56) + 'px Mitr'; const dp = p.dept.toUpperCase(), w2 = mc.measureText(dp).width + dp.length * 1.5;
+  const w = Math.ceil(Math.max(w1, w2) + fs * 1.3), h = Math.ceil(fs * 2.05);
+  const c = document.createElement('canvas'); c.width = (w + M * 2) * d; c.height = (h + M * 2) * d; const g = c.getContext('2d'); g.scale(d, d); g.translate(M, M);
+  g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 10; g.shadowOffsetY = 3; K.rr(g, 0, 0, w, h, h / 2); g.fillStyle = 'rgba(12,4,9,0.88)'; g.fill(); g.shadowOffsetY = 0;
+  g.save(); g.clip(); const gr = g.createLinearGradient(0, 0, 0, h * 0.6); gr.addColorStop(0, 'rgba(255,255,255,0.20)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore();
+  g.shadowColor = col; g.shadowBlur = live ? 12 : 0; g.lineWidth = 1.6; g.strokeStyle = col; g.globalAlpha = live ? 0.95 : 0.35; K.rr(g, 0, 0, w, h, h / 2); g.stroke(); g.globalAlpha = 1; g.shadowBlur = 0;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + fs + 'px Mitr'; g.fillStyle = live ? '#fffaf0' : 'rgba(255,248,234,0.45)'; g.fillText(p.name, w / 2, h * 0.36);
+  g.font = '600 ' + Math.round(fs * 0.56) + 'px Mitr'; g.fillStyle = col; try { g.letterSpacing = '1.5px'; } catch { } g.fillText(dp, w / 2, h * 0.76);
+  c.lw = w + M * 2; c.lh = h + M * 2; c.m = M; p.tag = c; p.tagKey = key; return c;
+}
+const GOLD = [255, 214, 110], rgbOf = col => (TEAMS.find(t => t.color === col) || { rgb: GOLD }).rgb;
+const lparts = [];
+function lobbyFx(x, y, color, n) { const c = rgbOf(color); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, s = K.r(60, 280); lparts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: K.r(0.5, 1.2), max: 1.2, c: i % 3 ? c : GOLD }); } }
+
+// The stage behind the panels: warm haze, four slow spot beams, fireworks, floating gold dust. Drawn small (960x540) and
+// stretched, which costs little and keeps the light soft.
+const bgc = $('bgfx').getContext('2d'), BH = 540, dust = [], sparks = [], flashes = []; let BW = 960;
+const DUSTC = [[255, 200, 110], [255, 150, 70], [255, 90, 80], [255, 225, 170], [255, 120, 150]];
+for (let i = 0; i < 80; i++) dust.push({ x: Math.random() * BW, y: Math.random() * BH, s: 2.5 + Math.random() ** 2 * 24, a: 0.07 + Math.random() * 0.22, vy: 3 + Math.random() * 10, ph: Math.random() * 6.28, c: DUSTC[i % 5] });
+let nextShell = 1.2;
+function shell(x = BW * (0.1 + Math.random() * 0.8), y = BH * (0.1 + Math.random() * 0.5), c = Math.random() < 0.4 ? GOLD : TEAMS[(Math.random() * 4) | 0].rgb) {
+  if (sparks.length > 420) return;
+  const n = 34 + ((Math.random() * 24) | 0), sp = 70 + Math.random() * 70;
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + Math.random() * 0.2, v = sp * (0.5 + Math.random() * 0.55); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9 + Math.random() * 0.8, max: 1.7, c: i % 4 ? c : [255, 240, 210] }); }
+  flashes.push({ x, y, t: 0.4, c });
+}
+function drawStage(now, dt, k = 1) {
+  const g = bgc, t = now / 1000;
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, BW, BH);
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.55 * k; g.drawImage(soft(255, 140, 60, 0.7), BW * 0.5 - 430, -340, 860, 580);
+  g.globalAlpha = 0.34 * k; g.drawImage(soft(255, 50, 70, 0.7), -300, BH * 0.3, 680, 560); g.drawImage(soft(255, 170, 40, 0.7), BW - 400, -220, 640, 500);
+  g.globalAlpha = 0.22 * k; g.drawImage(soft(190, 40, 120, 0.7), BW * 0.45, BH * 0.55, 560, 420);
+  for (let i = 0; i < 4; i++) {
+    const c = i % 2 ? '255,120,90' : '255,205,130', gr = g.createLinearGradient(0, 0, 0, BH * 1.25);
+    gr.addColorStop(0, 'rgba(' + c + ',0.34)'); gr.addColorStop(0.5, 'rgba(' + c + ',0.10)'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+    g.save(); g.translate(BW * (0.14 + i * 0.24), -30); g.rotate(Math.sin(t * 0.23 + i * 1.9) * 0.36 + (i - 1.5) * 0.08);
+    g.fillStyle = gr; g.globalAlpha = (0.75 + 0.25 * Math.sin(t * 0.9 + i)) * k; g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.lineTo(150, BH * 1.25); g.lineTo(-150, BH * 1.25); g.closePath(); g.fill();
+    g.globalAlpha = 0.9; g.drawImage(soft(255, 220, 170, 0.4), -46, -16, 92, 92); g.restore();
+  }
+  nextShell -= dt; if (nextShell <= 0) { if (QL < 2) shell(); nextShell = 1.4 + Math.random() * 2.6; }
+  for (const f of flashes) { f.t -= dt; g.globalAlpha = Math.max(0, f.t / 0.4) * 0.75; g.drawImage(soft(f.c[0], f.c[1], f.c[2], 0.6), f.x - 220, f.y - 220, 440, 440); }
+  for (const q of sparks) {
+    q.life -= dt; const k = 1 - 1.5 * dt; q.vx *= k; q.vy = q.vy * k + 46 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    const a = Math.max(0, q.life / q.max), z = 3 + a * 9; g.globalAlpha = Math.min(1, a * 1.8); const sp = soft(q.c[0], q.c[1], q.c[2], 0.45);
+    g.drawImage(sp, q.x - z, q.y - z, z * 2, z * 2); g.globalAlpha *= 0.5; g.drawImage(sp, q.x - q.vx * 0.05 - z * 0.7, q.y - q.vy * 0.05 - z * 0.7, z * 1.4, z * 1.4); g.drawImage(sp, q.x - q.vx * 0.1 - z * 0.45, q.y - q.vy * 0.1 - z * 0.45, z * 0.9, z * 0.9);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+  for (let i = flashes.length - 1; i >= 0; i--) if (flashes[i].t <= 0) flashes.splice(i, 1);
+  for (let di = 0; di < dust.length; di += QL ? 2 : 1) {
+    const d = dust[di];
+    d.y -= d.vy * dt; d.x += Math.sin(t * 0.4 + d.ph) * 5 * dt; if (d.y < -30 || d.x > BW + 30) { d.y = d.y < -30 ? BH + 30 : d.y; d.x = Math.random() * BW; }
+    g.globalAlpha = d.a * (0.55 + 0.45 * Math.sin(t * 1.1 + d.ph)); g.drawImage(soft(d.c[0], d.c[1], d.c[2], 0.5), d.x - d.s, d.y - d.s, d.s * 2, d.s * 2);
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+let lobbyOn = true, lastLF = performance.now();
+function lobbyFrame(now) {
+  requestAnimationFrame(lobbyFrame);
+  const dt = Math.min(0.05, (now - lastLF) / 1000); lastLF = now;
+  perf(now); lobbyDom();
+  if (!lobbyOn) return;
+  if (QL < 2 || (frameNo & 1)) drawStage(now, QL < 2 ? dt : dt * 2);
+  const g = $('fld').getContext('2d'); g.clearRect(0, 0, FW, FH);
+  const act = active().sort((a, b) => a.ly - b.ly), r = avR(), ts = clamp(r * 0.5, 15, 30) / TFS, S = (BR + OPAD) * 2 * (r / BR);
+  let made = 0;
+  // 1: light. Each ball throws its colour on the floor and wears a halo.
+  g.globalCompositeOperation = 'lighter';
+  for (const p of act) {
+    const age = (now - p.born) / 1000, live = p.on || p.bot ? 1 : 0.3;
+    p._pop = age < 0.5 ? Math.max(0.05, 1 + Math.sin(age / 0.5 * Math.PI) * 0.35 - (1 - age / 0.5)) : 1;
+    p._y = p.ly + Math.sin(now / 520 + p.id * 1.7) * r * 0.07 - (p.emote > 0 ? Math.abs(Math.sin(p.emote * Math.PI * 2)) * r * 0.9 : 0);
+    const sp = soft(TEAMS[p.team].rgb[0], TEAMS[p.team].rgb[1], TEAMS[p.team].rgb[2], 0.6), lift = 1 - Math.min(0.6, (p.ly - p._y) / (r * 2));
+    if (QL < 2) { g.globalAlpha = 0.85 * live * lift; g.drawImage(sp, p.lx - r * 2.3, p.ly + r * 1.0 - r * 0.55, r * 4.6, r * 1.1); }
+    const hs = r * 3.5 * p._pop * (1 + 0.05 * Math.sin(now / 640 + p.id)); g.globalAlpha = 0.62 * live; g.drawImage(sp, p.lx - hs / 2, p._y - hs / 2, hs, hs);
+    if (age < 0.9) { const k = age / 0.9, z = r * (1.5 + k * 5); g.globalAlpha = (1 - k) * 0.9; g.drawImage(sp, p.lx - z / 2, p._y - z / 2, z, z); }      // arrival flash
+  }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  // 2: the glass balls and their name tags, back to front
+  for (const p of act) {
+    if ((!sprites.has('o' + p.av + '|' + p.team) || !p.tag) && made++ > 3) continue;       // a crowd arriving together: a few new sprites per frame
+    const Sz = S * p._pop; g.globalAlpha = p.on || p.bot ? 1 : 0.45; g.drawImage(orb(p.av, p.team), p.lx - Sz / 2, p._y - Sz / 2, Sz, Sz); g.globalAlpha = 1;
+    const t = nameTag(p); g.drawImage(t, p.lx - t.lw * ts / 2, p.ly + r * 0.84 - t.m * ts, t.lw * ts, t.lh * ts);
+  }
+  // 3: glints, rings and sparks on top
+  g.globalCompositeOperation = 'lighter';
+  const st = star();
+  for (const p of act) {
+    const tw = Math.pow(Math.max(0, Math.sin(now / 900 + p.id * 2.1)), 16);
+    if (QL < 1 && tw > 0.03 && (p.on || p.bot)) { const z = r * (0.5 + tw * 0.9); g.globalAlpha = tw; g.drawImage(st, p.lx - r * 0.5 - z / 2, p._y - r * 0.56 - z / 2, z, z); }
+    if (p.emote > 0) { const c = TEAMS[p.team].rgb, z = r * (2.4 + (1 - p.emote) * 3.2); g.globalAlpha = Math.max(0, p.emote) * 0.4; g.drawImage(soft(c[0], c[1], c[2], 0.8), p.lx - z / 2, p._y - z / 2, z, z); }
+  }
+  for (const q of lparts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 240 * dt; const a = Math.max(0, q.life / q.max), z = 5 + a * 12; g.globalAlpha = Math.min(1, a * 1.5); g.drawImage(soft(q.c[0], q.c[1], q.c[2], 0.45), q.x - z, q.y - z, z * 2, z * 2); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  for (let i = lparts.length - 1; i >= 0; i--) if (lparts[i].life <= 0) lparts.splice(i, 1);
+}
+let chipSig = '', chipAt = 0, qrDone = false;
+function lobbyDom() {
+  const t = performance.now(); if (t - chipAt < 250) return; chipAt = t;
+  if (asleep) return;
+  const tc = teamCounts(), dm = {};
+  for (const p of roster) if (!p.bot) dm[p.dept] = (dm[p.dept] || 0) + 1;
+  const ds = Object.entries(dm).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), on = online().length;
+  const sig = roster.length + '|' + tc.join() + '|' + ds.map(d => d.join(':')).join() + '|' + code + '|' + net.status + '|' + on + '|' + net.ping.med;
+  if (sig === chipSig) return; chipSig = sig;
+  $('lbN').textContent = roster.length; $('lbEmpty').style.opacity = roster.length ? 0 : 1; $('lbCode').textContent = code;
+  const hue = s => 'hsl(' + (P.hash(s) % 360) + ' 85% 66%)';
+  const nd = LW > 2100 ? 6 : LW > 1800 ? 4 : 3;
+  $('lbChips').innerHTML = '<div class="teams">' + TEAMS.map((tm, k) => '<div class="seg" style="--c:' + tm.color + '"><i></i><span>' + tm.name + ' ' + tm.zh + '</span><b>' + tc[k] + '</b></div>').join('') + '</div>' +
+    (ds.length ? '<div class="depts">' + ds.slice(0, nd).map(([d, n]) => '<div class="dep" style="--c:' + hue(d) + '"><i></i><span>' + d.toUpperCase() + '</span><b>' + n + '</b></div>').join('') + (ds.length > nd ? '<div class="dep more">+' + (ds.length - nd) + '</div>' : '') + '</div>' : '');
+  $('lbNet').textContent = net.status === 'ready' ? '● ห้องเปิดแล้ว · ออนไลน์ ' + on + ' เครื่อง' + (net.ping.n ? ' · ping ' + net.ping.med + ' ms' : '') : '○ กำลังเปิดห้อง…';
+}
+function setView() {
+  lobbyOn = phase === 'lobby'; $('lobby').classList.toggle('off', !lobbyOn); $('endov').classList.toggle('off', phase !== 'end');
+  document.title = lobbyOn ? 'Firecracker Yield · Lobby' : 'Firecracker Yield · LIVE';
+}
+function fillEnd() {
+  $('enWin').innerHTML = '🏆 <span style="color:' + winner.color + '">' + winner.name + ' ' + winner.zh + '</span> ชนะ!';
+  $('enBars').innerHTML = sc.map(s => '<div class="bar" style="--c:' + s.color + '"><span style="color:' + s.color + '">' + s.name + ' ' + s.zh + '</span><u><i style="width:0%"></i></u><b>' + s.pct.toFixed(1) + '%</b></div>').join('');
+  const mx = Math.max(1, sc[0].pct); requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#enBars i').forEach((el, i) => el.style.width = (sc[i].pct / mx * 100) + '%')));
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  $('enTop').innerHTML = endTop.map(([id, caps], i) => { const p = pl[id]; return p ? '<span>' + ['🥇', '🥈', '🥉', '4', '5'][i] + ' <span style="color:' + TEAMS[p.team].color + '">' + esc(p.name) + '</span><b>+' + caps + '</b></span>' : ''; }).join('');
+}
+
+// ---------- QR codes ----------
+const here = location.origin + location.pathname.replace(/[^/]*$/, ''), wsq = Q.get('ws') ? '&ws=' + encodeURIComponent(Q.get('ws')) : '';
+const joinURL = () => here + 'play.html?r=' + code + wsq;
+function drawQR(cv, text) {
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), s = Math.floor(cv.width / (n + 2)), o = Math.floor((cv.width - n * s) / 2), g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#1a0509';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(o + k * s, o + r * s, s, s);
+}
+function makeQR() { qrDone = true; drawQR($('qrc'), joinURL()); $('lbUrl').textContent = (here + 'play.html').replace(/^https?:\/\//, ''); $('lbCode').textContent = code; chipSig = ''; }   // the room code is typed on the join page
+function adminPop(on) {
+  const el = $('adminpop'); if (on === undefined) on = !el.classList.contains('on');
+  el.classList.toggle('on', on); if (!on) return;
+  const u = here + 'yield-admin.html?r=' + code + '&k=' + saved.pin + wsq; drawQR($('adq'), u); $('adPin').textContent = saved.pin; $('adUrl').textContent = (here + 'yield-admin.html').replace(/^https?:\/\//, '') + ' · ห้อง ' + code;
+}
+
+// ---------- arena drawing (during the round) ----------
+let off, offCtx, img, gridLines;
+// a name drawn once and reused: outlined text is the most expensive thing to draw 100 times a frame
+function tagOf(p, size) {
+  const key = p.name + '|' + p.team + '|' + size + '|' + (p.bot ? 1 : 0);
+  if (p.mt && p.mtKey === key) return p.mt;
+  const d = 2, mc = tagOf.m || (tagOf.m = document.createElement('canvas').getContext('2d')), f = (p.bot ? '500 ' : '700 ') + size + 'px Mitr';
+  mc.font = f; const w = Math.ceil(mc.measureText(p.name).width) + 10, h = size + 10;
+  const c = document.createElement('canvas'); c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d);
+  g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(16,2,6,0.85)'; g.strokeText(p.name, w / 2, h / 2);
+  g.fillStyle = p.bot ? 'rgba(255,240,220,0.7)' : TEAMS[p.team].color; g.fillText(p.name, w / 2, h / 2);
+  c.w = w; c.h = h; p.mt = c; p.mtKey = key; return c;
+}
+const G = {
+  manual: true, duration: DUR,
+  init() {
+    off = document.createElement('canvas'); off.width = GN; off.height = GN; offCtx = off.getContext('2d'); img = offCtx.createImageData(GN, GN);
+    gridLines = document.createElement('canvas'); gridLines.width = GN * CELL; gridLines.height = GN * CELL;
+    const g = gridLines.getContext('2d'); g.strokeStyle = 'rgba(10,0,20,0.35)'; g.lineWidth = 1;
+    for (let i = 0; i <= GN; i++) { g.beginPath(); g.moveTo(i * CELL + 0.5, 0); g.lineTo(i * CELL + 0.5, GN * CELL); g.moveTo(0, i * CELL + 0.5); g.lineTo(GN * CELL, i * CELL + 0.5); g.stroke(); }
+    setView(); makeQR();
+  },
+  update(dt) { K.t += dt; },
+  // The same dark stage and light show as the lobby, across the whole screen.
+  bg(ctx) {
+    if (lobbyOn && G._warm) { ctx.fillStyle = '#120204'; ctx.fillRect(0, 0, K.W, K.H); return; }
+    const now = performance.now(), sdt = Math.min(0.05, (now - (G._lt || now)) / 1000); G._lt = now;
+    if (QL < 2 || (frameNo & 1)) drawStage(now, QL < 2 ? sdt : sdt * 2, 0.5);
+    if (G._bgH !== K.H) { G._bgH = K.H; const gr = ctx.createLinearGradient(0, 0, 0, K.H); gr.addColorStop(0, '#1d0811'); gr.addColorStop(0.5, '#0e040a'); gr.addColorStop(1, '#050104'); G._bg = gr; }
+    ctx.fillStyle = G._bg; ctx.fillRect(0, 0, K.W, K.H);
+    ctx.drawImage($('bgfx'), 0, 0, K.W, K.H);
+    // how-to ribbon, centred under the wafer
+    const txt = 'ลากนิ้วเพื่อเลี้ยว · ออกจากสีทีมแล้ววนกลับบ้าน = ยึด die ข้างใน · ชนหางศัตรู = ตัดทิ้ง' + (itemsOn ? ' · เก็บกล่อง ? = บูสต์ / เส้นใหญ่ / เลเซอร์ · ฆ่าได้ = แต้มคูณ' : '');
+    if (G._twFor !== txt) { G._twFor = txt; G._tw = 0; }
+    ctx.font = K.font(19, 500); const tw = (G._tw || (G._tw = ctx.measureText(txt).width)) + 64, x = K.AW / 2 - tw / 2, y = K.H - 62;
+    K.rr(ctx, x, y, tw, 40, 20); ctx.fillStyle = 'rgba(14,4,9,0.78)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,226,180,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = K.C.cream; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, K.AW / 2, y + 21);
+  },
+  // The wafer as a lit glass disc (drawn inside the centred 1400x1080 arena box).
+  draw(ctx) {
+    if (lobbyOn && G._warm) return;
+    G._warm = true;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3; ctx.drawImage(soft(255, 150, 60, 0.8), CX - R0 * 1.4, CY - R0 * 1.4, R0 * 2.8, R0 * 2.8); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    const d = img.data, pulse = 0.5 + 0.5 * Math.sin(K.t * 6);
+    for (let q = 0; q < GN * GN; q++) {
+      const o = own[q], k = q * 4;
+      if (o > 0) { const c = TEAMS[o - 1].rgb, sh = ((q % GN) + ((q / GN) | 0)) % 2 ? 1 : 0.9; d[k] = c[0] * sh; d[k + 1] = c[1] * sh; d[k + 2] = c[2] * sh; d[k + 3] = 255; }
+      else { d[k] = 0; d[k + 1] = 0; d[k + 2] = 0; d[k + 3] = 0; }
+      const t = trail[q]; if (t && pl[t - 1]) { const c = TEAMS[pl[t - 1].team].rgb; d[k] = c[0] * 0.4 + 153; d[k + 1] = c[1] * 0.4 + 153; d[k + 2] = c[2] * 0.4 + 153; d[k + 3] = 170 + 85 * pulse; }      // trails burn white-hot
+    }
+    offCtx.putImageData(img, 0, 0);
+    ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, R0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = G._wf || (G._wf = (() => { const gr = ctx.createRadialGradient(CX - R0 * 0.3, CY - R0 * 0.38, R0 * 0.05, CX, CY, R0); gr.addColorStop(0, '#343b70'); gr.addColorStop(0.5, '#171b3c'); gr.addColorStop(1, '#070818'); return gr; })());
+    ctx.fillRect(CX - R0, CY - R0, R0 * 2, R0 * 2);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(off, GX, GY, GN * CELL, GN * CELL); ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(gridLines, GX, GY);
+    if (QL < 1) {
+      if (!G._bl) { G._bl = document.createElement('canvas'); G._bl.width = G._bl.height = 20; }
+      const bl = G._bl.getContext('2d'); bl.clearRect(0, 0, 20, 20); bl.drawImage(off, 0, 0, 20, 20);          // the map shrunk to 20x20: stretched back it becomes a soft glow
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.26; ctx.drawImage(G._bl, GX, GY, GN * CELL, GN * CELL); ctx.globalAlpha = 1;      // colour bleeding off every territory
+      // a slow glass sheen crossing the wafer
+      const sx = CX - R0 * 1.6 + ((K.t * 70) % (R0 * 4.4)); ctx.save(); ctx.translate(sx, CY); ctx.rotate(-0.42);
+      const sg = G._sg || (G._sg = (() => { const gr = ctx.createLinearGradient(-90, 0, 90, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,246,230,0.10)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); return gr; })());
+      ctx.fillStyle = sg; ctx.fillRect(-90, -R0 * 1.6, 180, R0 * 3.2); ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    // light falls off toward the rim, with a window highlight top-left
+    ctx.fillStyle = G._sh || (G._sh = (() => { const gr = ctx.createRadialGradient(CX, CY, R0 * 0.45, CX, CY, R0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(4,0,8,0.5)'); return gr; })());
+    ctx.fillRect(CX - R0, CY - R0, R0 * 2, R0 * 2);
+    ctx.fillStyle = G._hl || (G._hl = (() => { const gr = ctx.createRadialGradient(CX - R0 * 0.45, CY - R0 * 0.55, 0, CX - R0 * 0.45, CY - R0 * 0.55, R0 * 0.9); gr.addColorStop(0, 'rgba(255,250,240,0.13)'); gr.addColorStop(1, 'rgba(255,250,240,0)'); return gr; })());
+    ctx.fillRect(CX - R0, CY - R0, R0 * 2, R0 * 2);
+    ctx.beginPath(); ctx.arc(CX, CY, R0 + 2, 0, Math.PI * 2); ctx.arc(CX, CY, R, 0, Math.PI * 2, true); ctx.fillStyle = 'rgba(30,0,8,0.82)'; ctx.fill();
+    ctx.restore();
+    // rim light on the wafer edge
+    ctx.save(); if (QL < 2) { ctx.shadowColor = 'rgba(255,190,70,0.9)'; ctx.shadowBlur = 26; } ctx.lineWidth = 4; ctx.strokeStyle = '#FFD86B'; ctx.beginPath(); ctx.arc(CX, CY, R0, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(CX, CY, R0 - 2, Math.PI * 1.05, Math.PI * 1.6); ctx.stroke(); ctx.restore();
+    if (R < R0 - 1) { ctx.save(); ctx.setLineDash([16, 10]); ctx.lineDashOffset = -K.t * 40; ctx.strokeStyle = '#ff5a6b'; ctx.lineWidth = 4; if (QL < 2) { ctx.shadowColor = '#ff2d45'; ctx.shadowBlur = 22; } ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    if (boxes.length) {                       // mystery boxes: gold, glowing, bobbing
+      const bs = boxSprite();
+      for (const q of boxes) {
+        const x = GX + (q % GN) * CELL + CELL / 2, y = GY + ((q / GN) | 0) * CELL + CELL / 2, z = 15 + Math.sin(K.t * 4 + q) * 1.6;
+        if (QL < 2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.2 * Math.sin(K.t * 5 + q); ctx.drawImage(soft(255, 200, 80, 0.7), x - 34, y - 34, 68, 68); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+        ctx.drawImage(bs, x - z, y - z, z * 2, z * 2);
+      }
+    }
+    const act = roster, size = act.length > 70 ? 12 : 14;
+    if (QL < 2) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of act) if (!p.dead && !p.left && !(QL && p.bot)) { const c = TEAMS[p.team].rgb, z = p.bot ? 30 : 46; ctx.globalAlpha = p.bot ? 0.5 : 0.8; ctx.drawImage(soft(c[0], c[1], c[2], 0.55), p.x - z, p.y - z, z * 2, z * 2); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    for (const p of act) if (!p.dead && !p.left) drawPlayer(ctx, p);
+    for (const p of act) if (!p.dead && !p.left) {
+      const t = tagOf(p, p.bot ? 11 : size); ctx.drawImage(t, p.x - t.w / 2, p.y - 20 - t.h / 2, t.w, t.h);
+      if (p.mult > 1) { const c = chip('×' + p.mult); ctx.drawImage(c, p.x + t.w / 2 + 1, p.y - 20 - c.h / 2, c.w, c.h); }      // score multiplier after a kill
+    }
+    // laser beams: a white-hot core inside the team's colour, gone in a third of a second
+    if (lasers.length) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (const z of lasers) {
+        const a = Math.min(1, 1 - (K.t - z.t) / 0.35); if (a <= 0) continue;
+        ctx.beginPath(); ctx.moveTo(z.x1, z.y1); ctx.lineTo(z.x2, z.y2);
+        ctx.globalAlpha = a * 0.6; ctx.strokeStyle = 'rgb(' + z.rgb.join(',') + ')'; ctx.lineWidth = 18; ctx.stroke();
+        ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke();
+        const r = 24 * a + 8; ctx.drawImage(soft(255, 255, 255, 0.9), z.x2 - r, z.y2 - r, r * 2, r * 2);      // small glows at both ends: the beam has to read as a line ctx.drawImage(soft(z.rgb[0], z.rgb[1], z.rgb[2], 0.8), z.x1 - r, z.y1 - r, r * 2, r * 2);
+      }
+      ctx.restore(); lasers = lasers.filter(z => K.t - z.t < 0.35);
+    }
+  },
+  overlay(ctx) {
+    if (phase === 'count') {
+      if (clock < 3) big(ctx, ['3', '2', '1'][Math.floor(clock)], 1 - (clock % 1));
+      else big(ctx, 'จุดประทัด! 点炮', 1 - (clock - 3), K.C.gold2, 90);
+      if (clock < 3) { ctx.save(); ctx.font = K.font(30, 600); ctx.textAlign = 'center'; ctx.fillStyle = K.C.cream; ctx.strokeStyle = '#2a0308'; ctx.lineWidth = 6; ctx.strokeText('หาตัวเองบนจอ · จุดเกิดสุ่มทั่ว wafer', CX, CY + 420); ctx.fillText('หาตัวเองบนจอ · จุดเกิดสุ่มทั่ว wafer', CX, CY + 420); ctx.restore(); }
+    }
+  },
+  info() {
+    const hu = humans().length, top = active().sort((a, b) => b.caps - a.caps).slice(0, 4);
+    return {
+      title: 'Firecracker Yield', sub: '鞭炮良率 · ห้อง ' + code + ' · ' + hu + ' คน' + (roster.length > hu ? ' + บอท ' + (roster.length - hu) : ''),
+      stats: [{ k: 'เวลาเหลือ', v: K.fmt(phase === 'play' ? DUR - clock : phase === 'count' ? DUR : 0) }, { k: 'นำอยู่', v: sc[0].name.replace('ทีม', ''), c: sc[0].color }, { k: 'Yield ทีมนำ', v: sc[0].pct.toFixed(0) + '%', c: sc[0].color }],
+      zone: (R0 - R) / (R0 - R1), zoneLabel: 'Edge exclusion ขยาย',
+      boardTitle: '% Yield ทีม · คนยึดเก่ง', boardUnit: 'yield / die', boardRows: 8,
+      board: sc.map(s => ({ name: s.name + ' ' + s.zh, color: s.color, val: s.pct.toFixed(1) + '%' }))
+        .concat(top.map(p => ({ name: p.name, color: TEAMS[p.team].color, val: '+' + p.caps, tag: p.bot ? TEAMS[p.team].name : p.dept, tagC: TEAMS[p.team].color, dead: p.dead > 0 }))),
+    };
+  },
+};
+function drawPlayer(ctx, p) {
+  const c = TEAMS[p.team].color, s = p.bot ? 1 : 1.25;
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + Math.PI / 2); ctx.scale(s, s);
+  if (!p.bot) { ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fillStyle = p.on ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.25)'; ctx.fill(); }
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; K.rr(ctx, -6, -9, 14, 22, 4); ctx.fill();
+  K.rr(ctx, -7, -11, 14, 22, 4); ctx.fillStyle = '#e8283f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.stroke();
+  ctx.fillStyle = K.C.gold2; ctx.fillRect(-7, -3, 14, 3); ctx.fillRect(-7, 4, 14, 2);
+  ctx.restore();
+  const bx = p.x - Math.cos(p.a) * 13 * s, by = p.y - Math.sin(p.a) * 13 * s;
+  ctx.fillStyle = '#fff6c4'; ctx.beginPath(); ctx.arc(bx, by, 2.6 + Math.sin(K.t * 30 + p.id) * 0.8, 0, Math.PI * 2); ctx.fill();
+  if (phase === 'play' && K.parts.length < 500 && Math.random() < 0.25) K.parts.push({ x: bx, y: by, vx: K.r(-30, 30), vy: K.r(-30, 30), life: 0.25, max: 0.25, color: K.C.gold2, sz: 2 });
+  if (p.boost > 0) {                          // boost: streaks of light behind
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,120,0.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let n = -1; n <= 1; n++) { const ox = -Math.sin(p.a) * n * 7, oy = Math.cos(p.a) * n * 7, l = 24 + ((K.t * 90 + n * 9 + p.id * 5) % 18); ctx.beginPath(); ctx.moveTo(bx + ox, by + oy); ctx.lineTo(bx + ox - Math.cos(p.a) * l, by + oy - Math.sin(p.a) * l); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (p.wide > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 21 + Math.sin(K.t * 8) * 1.5, 0, Math.PI * 2); ctx.stroke(); }      // wide trail: a white ring
+  if (p.laser > 0) {                          // holding a laser: a dashed red line shows where it will go
+    const L = P.ITEM.laserLen * CELL; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -K.t * 60; ctx.strokeStyle = 'rgba(255,90,110,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.a) * 14, p.y + Math.sin(p.a) * 14); ctx.lineTo(p.x + Math.cos(p.a) * L, p.y + Math.sin(p.a) * L); ctx.stroke(); ctx.restore();
+  }
+}
+function boxSprite() {                        // the mystery box, drawn once
+  if (boxSprite.c) return boxSprite.c;
+  const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 8, 0, 88);
+  gr.addColorStop(0, '#FFE9A0'); gr.addColorStop(0.5, '#F7C431'); gr.addColorStop(1, '#C8860B');
+  K.rr(g, 8, 8, 80, 80, 18); g.fillStyle = gr; g.fill(); g.lineWidth = 6; g.strokeStyle = '#7a0d1c'; g.stroke();
+  g.fillStyle = '#7a0d1c'; g.font = '700 62px Mitr,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 48, 53);
+  return boxSprite.c = c;
+}
+const chips = new Map();
+function chip(txt) {                          // a small gold label (x2, x3 …), drawn once and reused
+  let c = chips.get(txt); if (c) return c;
+  const d = 2, size = 15, f = '700 ' + size + 'px Mitr,sans-serif', mc = chip.m || (chip.m = document.createElement('canvas').getContext('2d'));
+  mc.font = f; const w = Math.ceil(mc.measureText(txt).width) + 8, h = size + 8;
+  c = document.createElement('canvas'); c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d);
+  g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(16,2,6,0.9)'; g.strokeText(txt, w / 2, h / 2); g.fillStyle = '#FFD86B'; g.fillText(txt, w / 2, h / 2);
+  c.w = w; c.h = h; chips.set(txt, c); return c;
+}
+function big(ctx, txt, a, color = K.C.gold2, size = 120) {
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.font = K.font(size, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 10; ctx.strokeStyle = '#2a0308'; ctx.strokeText(txt, CX, CY - 140);
+  ctx.shadowColor = color; ctx.shadowBlur = 30; ctx.fillStyle = color; ctx.fillText(txt, CX, CY - 140); ctx.restore();
+}
+
+// ---------- controls on this screen ----------
+$('bStart').onclick = () => act('start'); $('bShuffle').onclick = () => act('shuffle'); $('bBots').onclick = () => act('bots', { n: 4 });
+$('bAdmin').onclick = () => adminPop(); $('bFull').onclick = () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+$('adminpop').onclick = () => adminPop(false);
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); act(phase === 'lobby' ? 'start' : 'lobby'); }
+  else if (k === 'r') act('shuffle'); else if (k === 'b') act('bots', { n: 4 }); else if (k === 'x') act('nobots'); else if (k === 'e') act('stop');
+  else if (k === 'a') adminPop(); else if (k === 'escape') adminPop(false); else if (k === 'i') act('items');
+  else if (k === 'f') document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+});
+// Fill the window whatever its shape: the design is 1080 units tall and as wide as the window is; a narrow window
+// (4:3 projector) gets a 1620-wide design that is taller instead. Nothing is letterboxed between 4:3 and 21:9.
+function layout() {
+  const a = innerWidth / Math.max(1, innerHeight);
+  if (a >= 1.5) { LH = 1080; LW = Math.round(Math.min(2700, 1080 * a)); } else { LW = 1620; LH = Math.round(Math.min(1500, 1620 / a)); }
+  const st = document.documentElement.style; st.setProperty('--s', Math.min(innerWidth / LW, innerHeight / LH)); st.setProperty('--lw', LW + 'px'); st.setProperty('--lh', LH + 'px');
+  $('lobby').classList.toggle('narrow', LW < 1760);
+  FW = LW - 464; FH = LH - 272;                    // the room: left 424, right 40, top 144, bottom 128 (see glass.css)
+  const f = $('fld'); if (f.width !== FW) f.width = FW; if (f.height !== FH) f.height = FH;
+  BW = Math.round(BH * LW / LH); const bg = $('bgfx'); if (bg.width !== BW) bg.width = BW;
+  if (K.resize) K.resize(LW, LH);
+  game.postMessage({ t: 'size', FW, FH }); chipSig = '';
+}
+addEventListener('resize', layout);
+addEventListener('beforeunload', persist);
+requestAnimationFrame(lobbyFrame);
+document.fonts.ready.then(() => setTimeout(layout, 0));
+
+// for the tests
+window.__stat = () => phase + ' room=' + code + ' net=' + net.status + ' inst=' + net.inst.length + ' humans=' + humans().length + ' online=' + online().length + ' all=' + roster.length + ' hz=' + simHz + ' swaps=' + net.swaps + ' drops=' + net.drops + ' q=' + QL + ' fps=' + Math.round(fpsE);
+window.__act = act; window.__pin = () => saved.pin; window.__net = net;
+window.__health = () => { const h = { late: net.late || 0, buf: net.buf || 0, tick: net.tick || 0 }; net.late = net.buf = net.tick = 0; return h; };      // worst values since last asked
+window.__pl = () => roster.map(p => ({ id: p.id, name: p.name, dept: p.dept, team: p.team, bot: p.bot, on: p.on, x: Math.round(p.x), y: Math.round(p.y), lx: Math.round(p.lx), ly: Math.round(p.ly), caps: p.caps, cuts: p.cuts, dead: p.dead > 0 }));
+K.run(G);
+</script></body></html>
