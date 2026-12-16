@@ -49,7 +49,7 @@ You were given this repository's link. Do these steps yourself and ask the human
    git clone https://github.com/Chokylion/idea-to-build-kit.git ~/idea-to-build-kit
    sh ~/idea-to-build-kit/setup.sh
    ```
-   What it does: copies the four skills to `~/.copilot/skills` and `~/.claude/skills` (whichever agent folder exists), installs the game's one package and runs its two quick tests. A folder that already exists is never changed, so it is safe to run again.
+   What it does: copies the three skills to `~/.copilot/skills` and `~/.claude/skills` (whichever agent folder exists), installs the game's one package and runs its two quick tests. A folder that already exists is never changed, so it is safe to run again.
 4. **Check.** `sh ~/idea-to-build-kit/setup.sh --check`. Lines with `✓` are ready, a `!` line says what to run, and lines with `-` are optional.
 5. **Read** [`skills/idea-to-build/SKILL.md`](skills/idea-to-build/SKILL.md). The agent's app lists a newly copied skill only after a restart; until then read the files in `~/idea-to-build-kit/skills/` directly.
 6. **Report to the human**, in their language and in a few lines: what was installed and where, the two finished works with their links, and the three things they can say (the table above). Then ask what they want to do.
@@ -66,7 +66,7 @@ By hand, without an agent, it is the same: the tools of step 2, then the two com
 | [`skills/idea-to-build/`](skills/idea-to-build/) | **The front door.** From a one-line idea to a built thing: which questions to ask, the short brief, building from a worked example, showing the result. |
 | [`skills/deck-film/`](skills/deck-film/) | How to build, change and check a narrated 2D project film from a slide deck. Its [`example/`](skills/deck-film/example/) is the complete source of the MH film (cut 6), font included. |
 | [`skills/party-game/`](skills/party-game/) | How to change, test, host and re-use a big-screen game played from phones. |
-| [`skills/skill-router/`](skills/skill-router/) | The owner's way of chaining skills and reviewing the result at the end. Optional. |
+| [`extras/skill-router/`](extras/skill-router/) | The owner's way of chaining skills and reviewing the result at the end. For reading only: it is not installed, because it names skills from the owner's own library. |
 | [`examples/firecracker-yield/`](examples/firecracker-yield/) | The complete source of the game: pages, relay, tests. Its [README](examples/firecracker-yield/README.md) explains the rules and the network. |
 | [`docs/`](docs/) | In Thai: how we think, the true story of each work, and a runbook for each. |
 | [`setup.sh`](setup.sh) | One command. `--check`, `--game`, `--skills`, `--video`, `--all`. |
@@ -88,6 +88,7 @@ By hand, without an agent, it is the same: the tools of step 2, then the two com
 - The game has been measured with 60, 100 and 150 **simulated** phones, not yet with 60 real phones in one room.
 - Putting a changed game online with an account other than the owner's has not been tried; the steps are in the game runbook.
 - Nobody has listened to the film's sound from start to end; loudness and words are measured only.
+- The film tools are proven in English only (voice, font, checks). A Thai film has not been made with this kit.
 
 ## Licence
-No open-source licence has been chosen yet for the owner's own skills, film source and game: read them, use them inside the team, and ask the owner before publishing something built from them. Third-party parts keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md).
+No open-source licence has been chosen yet for the owner's own skills, film source and game. They are handed over to be used: make your own films and games with them, and host the game for your own events. Ask the owner before republishing the source itself or the MH film's content. Third-party parts keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md).

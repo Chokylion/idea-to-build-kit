@@ -105,6 +105,8 @@ video() {
     else note "not installed (fine unless you make or change a film): sh setup.sh --video"; fi
     return 0
   fi
+  free=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print int($4/1048576)}')
+  if [ -n "$free" ] && [ "$free" -lt 4 ]; then die "only $free GB free on the disk of $HOME: the film tools need about 4 GB"; fi
   sh "$FILM_SETUP" --film
 }
 

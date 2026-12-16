@@ -1,6 +1,6 @@
 # Third-party tools
 
-The skills `idea-to-build`, `deck-film`, `party-game` and `skill-router`, the film source and the game are the owner's. They stand on other people's work, listed here.
+The skills `idea-to-build`, `deck-film` and `party-game`, the router in `extras/`, the film source and the game are the owner's. They stand on other people's work, listed here.
 
 ## In the game (`examples/firecracker-yield/`)
 

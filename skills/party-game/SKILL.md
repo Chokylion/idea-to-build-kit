@@ -9,9 +9,17 @@ description: Use when making, changing, re-theming, testing, deploying or runnin
 Proven on **Firecracker Yield** (`examples/firecracker-yield/` in the kit, normally `~/idea-to-build-kit`): four teams, score = % of the wafer, phones join by QR. Measured on the live site with 60, 100 and 150 simulated phones; **not yet played by 60 real phones in one room**. Its `README.md` explains the rules and the network in full. Four ideas make it work:
 
 - **The big-screen tab is the game.** Rules and clock run in a worker (`shared/game.js`), 60 steps a second; the page only draws.
-- **The server is a dumb relay.** `api/room.js` + `lib/room-core.js` pass messages and keep no game state, so any free host with WebSockets will do.
+- **The server is a dumb relay.** `api/room.js` + `lib/room-core.js` pass messages and keep no game state.
 - **One small frame for everybody.** The big screen sends the same binary frame to all phones 10 to 15 times a second (`shared/proto.js`); each phone keeps the whole map and draws its own view.
 - **It runs over the internet** (`wss`, port 443), so company Wi-Fi, guest Wi-Fi and 4G all work. Nothing needs the phones and the laptop on one network.
+
+## Three ways to use it
+
+| The person wants | Do |
+|---|---|
+| The game **as it is** | Open the live site named in `docs/RUNBOOK-GAME-EVENT-TH.md`. Nothing is installed or deployed. That site carries the Kaizen 2027 theme and its department list: right for that event and for trying the game. |
+| The game with **their own theme** | "Changing the game" below, then "Hosting". |
+| **New rules** | "A new game" below. |
 
 ## Where things are
 
@@ -31,34 +39,38 @@ Proven on **Firecracker Yield** (`examples/firecracker-yield/` in the kit, norma
 
 | To change | Edit |
 |---|---|
-| Team names and colours | `TEAMS` in `shared/proto.js` |
+| The event's name | the text `KAIZEN 2027 · 新春` in `index.html`, `play.html`, `yield-online.html` and `shared/theme.js` |
+| Team names and colours | `TEAMS` in `shared/proto.js`: `name`, `color`, `rgb`, and `zh`, one character printed beside the name on the big screen and the phone (empty it or replace it together with the name); `en` is not used. The bot demo `4-firecracker-yield.html` has its own copy of `TEAMS` and is not part of an event. |
 | The department list of the join form | `DEPTS` in `shared/proto.js` |
 | Player emoji | `AVATARS` in `shared/proto.js` |
 | Speed and turning | `SPEED`, `TURN` in `shared/proto.js` (the phone predicts with the same numbers) |
 | Mystery-box strength and duration | `ITEM` in `shared/proto.js`; on or off: admin page, key `I`, or `?items=0` |
-| Round length | admin page |
-| Colours and the event's theme | palette `C` in `shared/theme.js`, then `theme.css` and `glass.css` |
+| Round length | admin page (20 to 180 seconds), or `?dur=` on the big-screen address |
+| Colours | palette `C` in `shared/theme.js`, then `theme.css` and `glass.css` |
 | Words on the phone or the big screen | `play.html`, `yield-online.html`, `index.html` |
 | A rule | `shared/game.js`, and a matching check in `tools/rules-test.mjs` |
 
+A re-theme needs four things from the person: the event's name, four team names, the department list, and the emoji set. Ask for the ones you do not have in one list, and invent none of them.
+
 Steps:
-1. List the changes for the person and wait for a yes.
-2. Edit. **If the frame or a message changes shape, raise `VERSION`** in `shared/proto.js`, so a phone holding an old page reloads instead of misreading.
-3. Run the tests below in order.
-4. Take screenshots of the big screen and a phone and show them.
-5. Deploy only after the person says so, and never during an event.
+1. **Work on a copy outside the kit and outside any git repository**: `cp -r ~/idea-to-build-kit/examples/firecracker-yield ~/my-party-game`, then `npm install` there. The kit is public and stays as the reference.
+2. List the changes for the person and wait for a yes. A request that already names the exact change ("call the teams Line A to Line D") is the yes for that change in the working copy; putting it online is a separate yes, asked after they have seen the result.
+3. Edit. **If the frame or a message changes shape, raise `VERSION`** in `shared/proto.js`, so a phone holding an old page is told apart from a new one. A change of names, colours or words does not need it.
+4. Run the tests below, lightest first.
+5. Take screenshots of the big screen and a phone and show them: `node tools/look.mjs "yield-online.html?fresh=1&bots=28" 1920x1080 6 lobby` writes `shots/_look_lobby.png` (it needs Edge); the usage lines are at the top of `tools/look.mjs`.
+6. Put it online only after the person says so, and never during an event.
 
 ## Tests, lightest first
 
-Run from `examples/firecracker-yield/`. `npm install` once (`sh setup.sh --game` does it).
+Run from the game folder you work in, after `npm install`. The commands are written for a POSIX shell: Git Bash on Windows. In PowerShell set the variables first: `$env:N=60; node tools/lite-test.mjs`.
 
 | Command | Checks | Needs |
 |---|---|---|
 | `node tools/rules-test.mjs` | the mystery-box rules one by one (ends `11/11 passed`) | Node only |
 | `node tools/predict-test.mjs` | steering delay and smooth movement at 60 to 400 ms ping | Node only |
-| `N=60 node tools/lite-test.mjs` | a whole room: the real worker and the real phone network code, 60 phones, local server | Node only |
+| `node tools/lite-test.mjs` | a whole room: the real worker and the real phone network code, 60 phones, local server. It measures timing, so run it on a quiet machine; a busy laptop or a shortened round fails the timing and item checks. | Node only |
 | `node tools/online-test.mjs` | real pages: big screen + 6 phones + admin, 29 checks, screenshots | Edge, about 2.5 GB of free memory |
-| `BASE=https://<site>/ N=100 node tools/lite-test.mjs` | the same room test against a deployed site | internet |
+| `BASE=https://<site>/ N=100 node tools/lite-test.mjs` | the same room test against a site that is online | internet |
 
 `npm run dev` serves the game at `http://127.0.0.1:8787/yield-online.html` with the same relay. Run one browser test at a time: two at once make the tester itself stall, and the stall looks like lag.
 
@@ -72,8 +84,10 @@ Run from `examples/firecracker-yield/`. `npm install` once (`sh setup.sh --game`
 
 ## Hosting
 
-- **To use the game as it is**, open the live site named in `docs/RUNBOOK-GAME-EVENT-TH.md`. Nothing has to be deployed.
-- **To put a changed game online**, the person needs their own free Vercel account: `npm i -g vercel`, `vercel login`, then `vercel deploy --prod` from a copy of the game folder that is **outside any git repository**. On the owner's account a deploy from inside a git folder hung; another account has not been tried.
+- A changed game needs the person's own free Vercel account: `npm i -g vercel` (skip it when `vercel --version` answers), `vercel login` (the person confirms in the browser), then `vercel deploy --prod --yes` from the working copy; `--yes` accepts the set-up questions of a first deploy. The copy must be outside any git repository: on the owner's account a deploy from inside a git folder hung. **No other account has been tried**: say so, and go through it with the person step by step.
+- **A changed game gets a new address.** The live site is on the owner's account and cannot be updated from another one. The QR code on the big screen is made from the page's own address, so it follows by itself. The old site keeps running with the old theme: say that it is the fallback.
+- After the deploy, run the room test against the new address (`BASE=…` above), then ask for a try with 5 real phones.
+- **Time before the event.** Put a changed game online at least a day before. With less than a day, say so and let the person choose; if they go ahead, the room test and the 5 real phones on the new address must pass before the event, or the old site is used.
 - Two facts of this host, both handled in `shared/net.js`: a connection is cut about 5 minutes after it opens, and a new connection can land on any server instance. Do not remove the probing and the swapping.
 - The free plan has monthly limits. A deploy during an event splits the room between the old and the new version.
 
@@ -85,6 +99,7 @@ Run from `examples/firecracker-yield/`. `npm install` once (`sh setup.sh --game`
 | Game rules inside the server function | Instances share nothing. The big-screen tab owns the game. |
 | One frame per phone, or the whole map every frame | One frame for all, only changed cells, whole map every 2 s. |
 | Angle difference with `%` | Use `P.adiff`; the `%` form turns the long way after a few loops. |
-| Changing a message without raising `VERSION` | Old phone pages misread the frames. |
+| Changing a message's shape without raising `VERSION` | Old phone pages misread the frames. |
+| Editing the game inside the kit folder | Copy it out first: the kit is public, and a deploy from a git folder hung. |
 | Calling 150 simulated phones "tested with 150 people" | Say simulated. Ask for a try with 5 real phones on the venue's network before the event. |
 | Closing the big-screen tab during an event | It is the game: it has to stay open. After a refresh the room code and the players come back by themselves. |

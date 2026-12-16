@@ -84,7 +84,7 @@ node tools/report-online.mjs    # builds report-online.html from the results
 BASE=https://kaizen-cny-games.vercel.app/ node tools/online-test.mjs
 ```
 
-Deploy: `vercel deploy --prod`. `vercel.json` puts the relay in Singapore (`sin1`).
+Deploy: `vercel deploy --prod`, from a copy of this folder that is outside any git repository (inside one, the deploy hung on the owner's account). `vercel.json` puts the relay in Singapore (`sin1`).
 
 `4-firecracker-yield.html` is a stand-alone demo of the same game with 60 bots and no network (add `?clean=1` for the arena only).
 
