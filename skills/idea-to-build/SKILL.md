@@ -12,7 +12,7 @@ The person throws one sentence. You find out what is missing, say back what you 
 
 Paths below are inside the kit folder (normally `~/idea-to-build-kit`). The same way of working explained for people, in Thai: `docs/HOW-WE-THINK-TH.md`.
 
-Where this skill and `deck-film` or `party-game` differ on what to ask or when to fix, this skill wins: its questions first, and after the person has seen the result, only the fixes they point at.
+Where this skill and `deck-film` or `party-game` differ on what to ask, on the look or on when to fix, this skill wins: its questions first, the look of the person's own deck, and after the person has seen the result, only the fixes they point at. In `deck-film`, "the owner" means the person the film is made for (in the MH handover file it means the owner of that film). Its privacy rule is the default for every film; when the person allows their own product or customer names, that goes into the brief.
 
 ## 1. Which door
 
@@ -28,7 +28,7 @@ For the first two doors:
 
 - **A question about running or using the work** ("what do I do tomorrow?") is answered straight from its runbook, short. The four-part reply of step 2 is for something to be made or changed.
 - **A change**: the list of changes takes the place of the brief of step 4, one or the other, never both. A request that already names the exact change is the yes for that change in the working copy. A full render or putting a game online is a separate yes.
-- A request that starts as "a game for our party" and ends as "Firecracker Yield with our names" has moved to the first door.
+- A request that starts as "a game for our party" and ends as "Firecracker Yield with our names" has moved to the first door. It still starts with the four-part reply of step 2, because whether the existing rules will do is the first question.
 
 ## 2. The first reply
 When something is to be made, the first reply has these four parts, in this order, in the person's language:
@@ -38,7 +38,7 @@ When something is to be made, the first reply has these four parts, in this orde
 3. **Your defaults**: the choices you will make unless told otherwise, as a short list.
 4. **What you need from them**: one question, or one short numbered list (step 3 says which), each with the answer you would pick.
 
-The first turn reads files and asks. It does not create the film, the game or the tool.
+The first turn reads files and asks. It does not create the film, the game or the tool. A named change to an existing work is not a new thing: it goes by step 1, and its working copy may be made at once.
 
 ## 3. Questions
 
@@ -53,12 +53,12 @@ The first turn reads files and asks. It does not create the film, the game or th
 How to ask:
 
 - **Normally one question per message**, with your recommended answer, so that one word is enough to reply.
-- **If the person said "don't ask much", "just make it", that they are leaving, or that they will look only once:** state every default, then put all the unanswered must-ask questions in one numbered list with your recommended answer beside each, so that a reply like "1 the file is X, 2 ok, 3 ok" is enough. In the same list ask whether you may go on to the slow step without a second yes.
-- **If a must-ask is half answered** ("New Year" but no date, "for management" but not what they should decide): state your assumption among the defaults, and ask for the missing half only when the next step depends on it.
+- **If the person said "don't ask much", "just make it", that they are leaving, or that they will look only once:** state every default, then put all the unanswered must-ask questions in one numbered list with your recommended answer beside each, so that a reply like "1 the file is X, 2 ok, 3 ok" is enough. For a video, ask in the same list whether you may go on to the full render without a second yes. Putting a game online always waits for the person: they have to log in themselves, and they see the screenshots first.
+- **If a must-ask is half answered** ("New Year" but no date, "for management" but not what they should decide): state your assumption among the defaults, and ask for the missing half only when the next step depends on it. In a numbered list, include the missing half.
 - **A missing fact stays missing.** Names, numbers, dates and project content are asked for, never invented. A video with no source for its facts gets no script and no render: a draft with sample numbers is thrown away.
-- **Language.** The film example is English from end to end: the voice model, the font and the checks. A Thai film has not been made with this kit; it needs a Thai font, a Thai voice and a changed wording check. Say so, recommend English, and if Thai is required say that it is untested and will take longer.
+- **Language.** The film source in this kit is English from end to end: the voice (Kokoro `af_heart`), the read-back of the voice (Whisper `base.en`), the font (Barlow has no Thai letters), the wording check (`tools/audit.mjs` stops on any Thai letter) and the subtitle and reading-time limits. The Thai first cut of the MH film is not in the kit. A film in another language is untested here and takes longer: say this once, among the defaults. If the person has not chosen, recommend English. If they asked for Thai, make it Thai: a Thai font, the checks changed, and for the narration ask whether they will record it themselves or want text on screen with music only. No Thai voice is in the kit, and nothing is sent to an online voice service without their yes.
 
-**While waiting** for answers, do only work that is quick to undo and invents nothing: read their files, run `sh setup.sh --check`, and install the film tools after telling the person (`sh setup.sh --video`: about 2 GB, 10 to 20 minutes, needs about 4 GB of free disk). Prove the tools with the quick checks and a few stills of the worked example, not with a full render. If an install needs admin rights or a restart while the person is away, stop there and say so.
+**While waiting** for answers, do only work that is safe and invents nothing: read their files, run `sh setup.sh --check`, and install the film tools, which needs only that you tell the person in the same message (`sh setup.sh --video`: about 2 GB, 10 to 20 minutes, needs about 4 GB of free disk). Prove the tools with the quick checks and a few stills of the worked example, not with a full render. If an install needs admin rights or a restart while the person is away, stop there and say so.
 
 ## 4. Play it back
 Before building, send a brief of at most ten lines and wait for a yes:
@@ -81,7 +81,7 @@ For a video, the script may go in the same message as the brief, so that one yes
 - **Never work inside the kit folder.** It is a public repository and stays as the reference; the person's names, departments and facts do not go into it.
 - For a new film the colours and the font come from that film's deck. The blue, the navy and Barlow in the example belong to the MH deck.
 - Start from an empty folder only when the example covers less than half of what is asked, and say so in the brief.
-- Run the checks that need no slow step (numbers, wording, rules tests) before the slow step (a full render, a deploy). The slow step needs the person's yes: given after the brief, after the change list, or in advance.
+- Run the checks that need no slow step (numbers, wording, rules tests) before the slow step (a full render, a deploy). A full render needs the person's yes: given after the brief, after the change list, or in advance. Putting a game online is always its own yes, after they have seen the result.
 
 ## 6. Show, then fix
 1. **Show it**: real frames from the finished video or real screenshots of the running game, with a table of the checks and their results. The person decides by looking.

@@ -10,7 +10,7 @@ A ready-made kit for making things with an AI coding agent (GitHub Copilot or Cl
 | 🧨 | **Firecracker Yield**: a paper.io-style territory game for a 60+ person Kaizen event, played from phones on a big screen | https://kaizen-cny-games.vercel.app |
 
 <p align="center">
-  <img src="examples/firecracker-yield/shots/online_host_lobby.png" width="49%" alt="Big screen lobby of Firecracker Yield: QR code, room code and every player as a bubble"/>
+  <img src="docs/img/film-result.jpg" width="49%" alt="A frame of the film: the results scene, 2D graphics in the look of the project's slide deck, subtitle in the picture"/>
   <img src="examples/firecracker-yield/shots/online_host_play.png" width="49%" alt="A round of Firecracker Yield on the big screen"/>
 </p>
 
@@ -88,7 +88,7 @@ By hand, without an agent, it is the same: the tools of step 2, then the two com
 - The game has been measured with 60, 100 and 150 **simulated** phones, not yet with 60 real phones in one room.
 - Putting a changed game online with an account other than the owner's has not been tried; the steps are in the game runbook.
 - Nobody has listened to the film's sound from start to end; loudness and words are measured only.
-- The film tools are proven in English only (voice, font, checks). A Thai film has not been made with this kit.
+- The film source here is the English cut, and the film tools are proven in English only (voice, font, checks). A film in Thai is untested with this kit.
 
 ## Licence
 No open-source licence has been chosen yet for the owner's own skills, film source and game. They are handed over to be used: make your own films and games with them, and host the game for your own events. Ask the owner before republishing the source itself or the MH film's content. Third-party parts keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md).
