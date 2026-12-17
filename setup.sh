@@ -41,7 +41,7 @@ node_major() { node -v 2>/dev/null | sed 's/^v\([0-9]*\).*/\1/'; }
 tools() {   # git and Node 22+ are needed by everything here; ffmpeg and uv only by the film tools
   echo "== tools"
   miss=0
-  if command -v git >/dev/null 2>&1; then ok "git"; else warn "git not found"; miss=1; fi
+  if command -v git >/dev/null 2>&1; then ok "git"; else note "git not found (only needed to make films, which fetch their tools with it)"; fi
   if command -v node >/dev/null 2>&1; then
     nv=$(node_major)
     if [ "${nv:-0}" -ge 22 ]; then ok "node v$nv"; else warn "Node $nv is too old: the game needs version 22 or newer"; miss=1; fi

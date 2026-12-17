@@ -59,6 +59,22 @@ While installing: never delete or overwrite a folder that already exists, and ne
 
 By hand, without an agent, it is the same: the tools of step 2, then the two commands of step 3.
 
+### If `git clone` is blocked (company network, managed GitHub account, "stuck on fork")
+
+Skip git: download the folder as a ZIP and copy it. Nothing here needs a GitHub account, a fork or a clone. Skills and the game need only Node 22+.
+
+```sh
+node -e "fetch('https://codeload.github.com/Chokylion/idea-to-build-kit/zip/refs/heads/main').then(async r=>{if(!r.ok)throw new Error(r.status);require('fs').writeFileSync('kit.zip',Buffer.from(await r.arrayBuffer()))})"
+unzip -q kit.zip && mv idea-to-build-kit-main ~/idea-to-build-kit && rm kit.zip
+sh ~/idea-to-build-kit/setup.sh
+```
+
+If even that download is blocked, open https://github.com/Chokylion/idea-to-build-kit in a browser, press **Code → Download ZIP**, unzip it to `~/idea-to-build-kit` (the folder that holds `setup.sh`), and run the last line. Then continue from step 4.
+
+Making films (`--video`) still fetches three tools from GitHub with git. If that is blocked too, the skills, the game and the guides work; only the film tools need GitHub access.
+
+ภาษาไทย: ถ้า clone ไม่ได้ (ติด fork, เครือข่ายบริษัท) ไม่ต้อง clone กด **Code → Download ZIP** แตกไฟล์ไปที่ `~/idea-to-build-kit` แล้วรัน `sh ~/idea-to-build-kit/setup.sh` ได้เลย ไม่ต้องมีบัญชี GitHub ส่วนทำวิดีโอยังต้องดึงเครื่องมือสามตัวจาก GitHub
+
 ## What is inside
 
 | Path | What it is |
